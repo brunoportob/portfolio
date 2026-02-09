@@ -1,0 +1,108 @@
+/* Notes
+
+- A linha dentro das chaves (`</p> { }`) é chamada de declaração 
+
+- Toda essa estrutura é chamada de conjunto de regras . 
+(O termo conjunto de regras é frequentemente referido apenas como regra .) 
+
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+p,
+li,
+a
+{
+    font-family: "Roboto", sans-serif;
+}
+
+* {
+  margin: 0px;
+  padding: 0px;
+}
+
+
+h1 {
+  font-family: "Roboto", sans-serif;
+  margin: 0;
+  padding: 20px 0;
+  color: #00539f;
+}
+
+.bruno-icon{
+  width: 100px;
+  height: auto;
+}
+
+.header{
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.index-footer {
+  text-align: center;
+  font-size: 14px;
+  color: #555;
+  margin-top: auto;
+}
+
+/** ON Project card **/
+.projects {
+display: flex;
+ gap: 20px; 
+ overflow-x: auto; /* permite rolar pro lado */ 
+ overflow-y: hidden;
+ padding: 10px 0;
+}
+
+.project-icon{
+  width: 100%;
+  height: auto;
+}
+
+.project-card {
+  flex: 0 0 280px;   /* largura padrão no desktop */
+  max-width: 90vw;   /* evita estourar em telas pequenas */
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 20px;
+  background-color: #fff;
+}
+
+
+
+.project-title {
+  margin: 10px 0 5px;
+}
+
+.project-description {
+  font-size: 14px;
+  color: #555;
+}
+
+.project-link {
+  display: inline-block;
+  margin: 10px 0;
+  text-decoration: none;
+  color: #00539f;
+  font-weight: bold;
+}
+
+.project-tech {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin: 10px 0 0;
+}
+
+.project-tech li {
+  background-color: #00539f;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+/** OFF Project card **/
