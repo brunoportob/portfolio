@@ -1,86 +1,181 @@
-<!-- Comentário -->
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bruno Porto</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bruno Porto · Desenvolvedor Full Stack</title>
+  <meta name="description" content="Bruno Porto, desenvolvedor full stack em Resende - RJ. Sistemas web, apps mobile, sites e integrações com IA.">
+  <meta property="og:title" content="Bruno Porto · Desenvolvedor Full Stack">
+  <meta property="og:description" content="Sistemas web, apps mobile, sites e integrações com IA.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/images/bruno-icon.png" type="image/png">
 
-    <!-- CSS -->
-    <link href="/styles/style.css" rel="stylesheet">
+  <!-- Aplica o tema antes de desenhar a página, para não piscar -->
+  <script>
+    (function () {
+      var salvo = localStorage.getItem("tema");
+      var escuro = salvo ? salvo === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = escuro ? "dark" : "light";
+    })();
+  </script>
 
+  <!-- Fontes: Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link href="/styles/style.css" rel="stylesheet">
 </head>
 <body>
 
-        <div class="header">
-            <img src="/images/bruno-icon.png" alt="ícone do meu nome" class="bruno-icon"/>
-            <h1> Bruno Porto </h1>
-            <h2> Desenvolvedor Full Stack </h2>
-        </div>
+  <!-- Fundo animado em WebGL (desenhado por scripts/fundo.js) -->
+  <canvas id="fundo" aria-hidden="true"></canvas>
 
-<section class="projects">
-    <!-- ON Work Sync Project -->
-    <article class="project-card"> 
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a href="#" class="brand">Bruno Porto</a>
+      <nav class="nav-links">
+        <a href="#projetos">Projetos</a>
+        <a href="#stack">Stack</a>
+        <a href="#contato">Contato</a>
+        <!-- Ícones: Lucide (lucide.dev) -->
+        <button class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">
+          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
 
-        <img src="images/work-sync-icon.svg" alt="Icon do projeto Work Sync"class="project-icon"/>
+  <main class="wrap">
 
-        <h2 class="project-title">Projeto Work Sync</h2>
+    <!-- Apresentação -->
+    <section class="intro">
+      <h1>Bruno Porto</h1>
+      <p class="role">Desenvolvedor Full Stack · Resende - RJ</p>
+      <p class="bio">
+        Desenvolvo os sistemas internos da <strong>Metta Inovação e Tecnologia</strong>: apps web e mobile
+        que compartilham o mesmo banco, o mesmo login e o mesmo padrão, do modelo de dados à interface.
+        Também crio sites institucionais e conectores de IA (MCP) para ferramentas da empresa.
+      </p>
+      <div class="links">
+        <a href="https://github.com/brunoportob" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/brunoportob/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:brunoporto8124@gmail.com">E-mail</a>
+      </div>
+    </section>
 
-        <p class="project-description">
-        Breve descrição do projeto explicando o que ele faz.
-        </p>
+    <!-- Projetos -->
+    <section id="projetos" class="block">
+      <h2>Projetos</h2>
 
-        <a href="/projects/work-sync.html" class="project-link">Saiba mais</a>
+      <h3 class="group">Sistemas internos</h3>
+      <ul class="projects">
+        <li class="project">
+          <div class="project-head"><span class="project-name">Work Sync</span><span class="project-type">Web</span></div>
+          <p>Controle de ponto e distribuição de horas por projeto. Substituiu planilhas no fechamento mensal da engenharia.</p>
+          <p class="tech">React · TypeScript · Supabase · TanStack Query</p>
+        </li>
+        <li class="project">
+          <div class="project-head"><span class="project-name">SUPRA</span><span class="project-type">Web</span></div>
+          <p>Requisições de material e almoxarifado, da abertura à conclusão. Substituiu um sistema legado em PHP.</p>
+          <p class="tech">React · TypeScript · Supabase · Edge Functions</p>
+        </li>
+        <li class="project">
+          <div class="project-head"><span class="project-name">Metta Experience</span><span class="project-type">Web + Mobile</span></div>
+          <p>Cultura organizacional com moedas, níveis e loja de resgates. App para o colaborador, painel para o RH.</p>
+          <p class="tech">Expo · React Native · React · Supabase</p>
+        </li>
+        <li class="project">
+          <div class="project-head"><span class="project-name">Centro de Administração</span><span class="project-type">Web</span></div>
+          <p>Controle de acesso de todas as pessoas em todos os sistemas, com histórico de cada alteração.</p>
+          <p class="tech">React · PostgreSQL · RLS</p>
+        </li>
+        <li class="project">
+          <div class="project-head"><span class="project-name">Gestão de Ativos</span><span class="project-type">Web</span></div>
+          <p>Inventário de TI com login Microsoft, auditoria e QR Code em cada equipamento.</p>
+          <p class="tech">React · Supabase · Entra ID</p>
+        </li>
+        <li class="project">
+          <div class="project-head"><span class="project-name">Agendamento de Veículos</span><span class="project-type">Mobile</span></div>
+          <p>Reserva dos veículos da frota pelo celular.</p>
+          <p class="tech">Expo · React Native · Supabase</p>
+        </li>
+      </ul>
 
-        <ul class="project-tech">
-        <li>HTML</li>
-        <li>CSS</li>
-        <li>JavaScript</li>
-        </ul>
+      <h3 class="group">Sites</h3>
+      <ul class="projects">
+        <li class="project">
+          <div class="project-head">
+            <a class="project-name" href="https://mettabr.com" target="_blank" rel="noopener">mettabr.com <span class="arrow" aria-hidden="true">↗</span></a>
+            <span class="project-type">Site</span>
+          </div>
+          <p>Site institucional que substituiu o WordPress. Conteúdo editável no banco e 4 idiomas.</p>
+          <p class="tech">React · Tailwind · Supabase · Vercel</p>
+        </li>
+        <li class="project">
+          <div class="project-head">
+            <a class="project-name" href="https://filipac.com.br" target="_blank" rel="noopener">Filipac <span class="arrow" aria-hidden="true">↗</span></a>
+            <span class="project-type">Site</span>
+          </div>
+          <p>Site bilíngue de fabricante de máquinas de embalagem industrial.</p>
+          <p class="tech">React · Vite · Vercel</p>
+        </li>
+        <li class="project">
+          <div class="project-head"><span class="project-name">DNA Day</span><span class="project-type">Site</span></div>
+          <p>Jornal digital interativo para um evento de cultura, com área de redação para publicar reportagens.</p>
+          <p class="tech">Next.js · Supabase · Motion</p>
+        </li>
+      </ul>
 
-    </article> 
-    <!-- OFF Work Sync Project -->
+      <h3 class="group">IA e ferramentas</h3>
+      <ul class="projects">
+        <li class="project">
+          <div class="project-head"><span class="project-name">Planner MCP</span><span class="project-type">IA</span></div>
+          <p>Conecta o Claude ao Microsoft Planner para criar e atualizar tarefas por conversa.</p>
+          <p class="tech">Next.js · MCP · Microsoft Graph</p>
+        </li>
+        <li class="project">
+          <div class="project-head"><span class="project-name">pfSense e UniFi MCP</span><span class="project-type">IA</span></div>
+          <p>Conectores somente leitura para o Claude analisar firewall e rede Wi-Fi.</p>
+          <p class="tech">TypeScript · Node.js · MCP</p>
+        </li>
+        <li class="project">
+          <div class="project-head"><span class="project-name">Roleta de Prêmios</span><span class="project-type">Desktop</span></div>
+          <p>Sorteios animados para eventos, com controle de probabilidades e modo tela cheia.</p>
+          <p class="tech">Electron · Node.js · Express</p>
+        </li>
+      </ul>
+    </section>
 
-        <!-- ON Work Sync Project -->
-    <article class="project-card"> 
+    <!-- Stack -->
+    <section id="stack" class="block">
+      <h2>Stack</h2>
+      <dl class="stack">
+        <dt>Front-end</dt><dd>React, TypeScript, Next.js, Vite, Tailwind CSS, shadcn/ui</dd>
+        <dt>Back-end</dt><dd>Supabase, PostgreSQL, RLS, Edge Functions, Node.js</dd>
+        <dt>Mobile e desktop</dt><dd>React Native, Expo, Electron</dd>
+        <dt>Integrações</dt><dd>MCP, Microsoft Graph, Entra ID, Pipedrive, Power BI</dd>
+        <dt>Deploy e infra</dt><dd>Vercel, Git, pfSense, UniFi, Microsoft 365</dd>
+      </dl>
+    </section>
 
-        <img src="images/work-sync-icon.svg" alt="Icon do projeto Work Sync"class="project-icon"/>
+    <!-- Contato -->
+    <section id="contato" class="block">
+      <h2>Contato</h2>
+      <ul class="contact">
+        <li><span>E-mail</span><a href="mailto:brunoporto8124@gmail.com">brunoporto8124@gmail.com</a></li>
+        <li><span>WhatsApp</span><a href="https://wa.me/5524998543878" target="_blank" rel="noopener">(24) 99854-3878</a></li>
+        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/brunoportob/" target="_blank" rel="noopener">/in/brunoportob</a></li>
+        <li><span>GitHub</span><a href="https://github.com/brunoportob" target="_blank" rel="noopener">@brunoportob</a></li>
+      </ul>
+    </section>
 
-        <h2 class="project-title">Projeto Work Sync</h2>
+  </main>
 
-        <p class="project-description">
-        Breve descrição do projeto explicando o que ele faz.
-        </p>
+  <footer class="wrap footer">
+    <p>© <span id="ano">2026</span> Bruno Porto</p>
+  </footer>
 
-        <a href="/projects/work-sync.html" class="project-link">Saiba mais</a>
-
-        <ul class="project-tech">
-        <li>HTML</li>
-        <li>CSS</li>
-        <li>JavaScript</li>
-        </ul>
-
-    </article> 
-    <!-- OFF Work Sync Project -->
-</section>
-
-        <!-- ON Contatos -->
-        <address> Bruno Porto </address>
-        <address> Resende - RJ </address>
-        <address> Tel: (24) 99854-3878 </address> 
-        <address> Email: brunoporto8124@gmail.com </address>
-        <a href="https://www.linkedin.com/in/brunoportob/">Linkedin</a>
-        <!-- OFF Contatos -->
-         
-        <!-- ON Rodapé -->
-        <footer class="index-footer">
-            <p>© 2025</p>
-        </footer>
-        <!-- OFF Rodapé -->
-
+  <script type="module" src="/scripts/main.js"></script>
 </body>
-
 </html>
-
-
