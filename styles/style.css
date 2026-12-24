@@ -152,6 +152,7 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.icon-solid { fill: currentColor; stroke: none; }
 [data-theme="light"] .icon-sun,
 [data-theme="dark"] .icon-moon { display: none; }
 
@@ -163,7 +164,8 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 .bio strong { color: var(--text); font-weight: 500; }
 
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; font-size: 15px; }
-.links a,
+.links a { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); transition: color .15s; }
+.links a:hover { color: var(--text); }
 .contact a {
   text-decoration: underline;
   text-decoration-color: var(--line);
@@ -176,11 +178,9 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
   background: var(--text);
   color: var(--bg);
   font-weight: 500;
-  text-decoration: none;
   transition: opacity .15s;
 }
-.links .cta:hover { opacity: .85; }
-.links a:hover,
+.links .cta:hover { color: var(--bg); opacity: .85; }
 .contact a:hover { text-decoration-color: var(--text); }
 
 /* Blocos */
@@ -331,7 +331,7 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 @media (max-width: 560px) {
   .intro { padding: 56px 0 40px; }
   .intro h1 { font-size: 30px; }
-  .links .cta { flex-basis: 100%; text-align: center; }
+  .links .cta { flex-basis: 100%; justify-content: center; }
   .brand { display: none; } /* o nome já abre a página, logo abaixo */
   .nav-links { margin-left: 0; }
   [data-view="grade"] .year-list { grid-template-columns: 1fr; }
