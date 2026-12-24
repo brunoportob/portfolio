@@ -10,6 +10,7 @@
   --surface: rgba(246, 246, 246, .82);
   --footer: #ececec;
   --barra: url("/images/barra-claro.svg");
+  --trilho: url("/images/trilho-claro.svg");
 }
 
 [data-theme="dark"] {
@@ -21,6 +22,7 @@
   --surface: rgba(10, 10, 10, .78);
   --footer: #141414;
   --barra: url("/images/barra-escuro.svg");
+  --trilho: url("/images/trilho-escuro.svg");
 }
 
 :root {
@@ -47,12 +49,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Barra de rolagem: feita de grãos, como o fundo */
-::-webkit-scrollbar { width: 12px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--barra) repeat-y center top; }
+/* Barra de rolagem: um buraco negro com jatos de grãos, sobre um trilho de estrelas */
+::-webkit-scrollbar { width: 18px; }
+::-webkit-scrollbar-track { background: var(--bg) var(--trilho); }
+::-webkit-scrollbar-thumb { min-height: 96px; background: var(--barra); }
 ::-webkit-scrollbar-thumb:is(:hover, :active) {
-  background: linear-gradient(var(--text), var(--text)) center / 4px 100% no-repeat, var(--barra) repeat-y center top;
+  background: var(--barra), linear-gradient(var(--text), var(--text)) center / 8px 100% no-repeat; /* o jato acende */
 }
 /* O Firefox só aceita trocar as cores */
 @supports not selector(::-webkit-scrollbar) {
