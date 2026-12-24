@@ -1,5 +1,5 @@
-// Fundo animado em WebGL: um buraco negro granulado e um planeta holográfico que
-// reagem ao mouse, aos cliques e à rolagem. Na troca de tema, a nova cor se espalha pela tela num
+// Fundo animado em WebGL: um buraco negro granulado que reage ao mouse, aos
+// cliques e à rolagem. Na troca de tema, a nova cor se espalha pela tela num
 // "dissolver" granulado.
 
 import { criarInteracao } from "./interacao.js";
@@ -21,10 +21,7 @@ const REDUCAO_DA_CENA = { inicial: 2.5, maxima: 6, passo: 1.4 };
 const QUADROS_POR_MEDICAO = 45;
 const QUADRO_LENTO_S = 0.04; // 30 quadros por segundo ainda é aceitável: há telas e baterias que limitam nisso
 
-const LARGURA_LATERAL_MINIMA = 260; // px livres ao lado do texto para algo caber ali
-
-// O planeta está mais longe que o buraco negro, por isso se desloca menos
-const PLANETA = { raioMaximo: 115, deslocamentoComOMouse: 8, subidaComARolagem: 90 };
+const LARGURA_LATERAL_MINIMA = 260; // px livres ao lado do texto para o buraco negro caber ali
 
 const suavizar = (progresso) => 0.5 - 0.5 * Math.cos(Math.PI * progresso);
 const valorDoTema = (tema) => (tema === "light" ? TEMA_CLARO : TEMA_ESCURO);
@@ -85,7 +82,7 @@ function redimensionarTelaDaCena(gl, telaDaCena, { largura, altura }) {
 
 function medirColuna(coluna) {
   const { left, width } = coluna.getBoundingClientRect();
-  return { inicio: left, centro: left + width / 2, metade: width / 2, fim: left + width };
+  return { centro: left + width / 2, metade: width / 2, fim: left + width };
 }
 
 // Em telas largas, o buraco negro fica no espaço à direita do texto.
@@ -100,17 +97,6 @@ function enquadrar(coluna) {
     };
   }
   return { x: innerWidth * 0.76, y: innerHeight * 0.3, escala: Math.max(innerWidth * 0.8, 520) };
-}
-
-// O planeta fica no espaço à esquerda do texto e some quando não há espaço
-function posicionarPlaneta(coluna, { horizontal, vertical, rolagem }) {
-  const larguraLateral = coluna.inicio;
-  if (larguraLateral < LARGURA_LATERAL_MINIMA) return { x: 0, y: 0, raio: 0 };
-  return {
-    x: larguraLateral * 0.46 - horizontal * PLANETA.deslocamentoComOMouse,
-    y: innerHeight * 0.62 - vertical * PLANETA.deslocamentoComOMouse - rolagem * PLANETA.subidaComARolagem,
-    raio: Math.min(larguraLateral * 0.19, PLANETA.raioMaximo),
-  };
 }
 
 function posicionarCamera({ horizontal, vertical, rolagem }) {
@@ -168,10 +154,6 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     }
   }
 
-  function tempoDaAnimacao(agora) {
-    return animado ? agora / MS_POR_SEGUNDO : TEMPO_DO_QUADRO_PARADO;
-  }
-
   function progressoDaTroca(agora) {
     if (!troca.emAndamento) return 1;
 
@@ -194,7 +176,7 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     gl.useProgram(programa);
     gl.uniform2f(uniforms.uCentro, x / reducao, (innerHeight - y) / reducao);
     gl.uniform1f(uniforms.uEscala, enquadramento.escala / reducao);
-    gl.uniform1f(uniforms.uTempo, tempoDaAnimacao(agora));
+    gl.uniform1f(uniforms.uTempo, animado ? agora / MS_POR_SEGUNDO : TEMPO_DO_QUADRO_PARADO);
     gl.uniform1f(uniforms.uInclinacao, inclinacao);
     gl.uniform1f(uniforms.uGiro, giro);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -202,16 +184,13 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
 
   function desenharGrao(agora) {
     const { programa, uniforms } = grao;
-    const { cursor, camera } = interacao;
-    const planeta = posicionarPlaneta(coluna, camera);
+    const { cursor } = interacao;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(programa);
     gl.uniform2f(uniforms.uResolucao, canvas.width, canvas.height);
     gl.uniform2f(uniforms.uColuna, coluna.centro, coluna.metade);
-    gl.uniform3f(uniforms.uPlaneta, planeta.x, innerHeight - planeta.y, planeta.raio);
-    gl.uniform1f(uniforms.uTempo, tempoDaAnimacao(agora));
     gl.uniform2f(uniforms.uCursor, cursor.x, innerHeight - cursor.y);
     gl.uniform1f(uniforms.uForcaDoCursor, cursor.presenca);
     gl.uniform3fv(uniforms.uOndas, interacao.ondasParaOShader(agora));
