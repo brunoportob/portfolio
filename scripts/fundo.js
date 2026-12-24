@@ -244,22 +244,28 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  function desenharGraosSoltos() {
-    const vertices = nave.graosSoltos();
+  // Cada vértice: x, y, tamanho e luz
+  function desenharVerticesSoltos(vertices, forma) {
     if (vertices.length === 0) return;
-
-    // Cada grão: x, y, tamanho e luz
-    const bytesPorGrao = 4 * Float32Array.BYTES_PER_ELEMENT;
-    gl.bindBuffer(gl.ARRAY_BUFFER, verticesDosSoltos);
     gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, bytesPorGrao, 0);
-    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, bytesPorGrao, 2 * Float32Array.BYTES_PER_ELEMENT);
+    gl.drawArrays(forma, 0, vertices.length / 4);
+  }
+
+  function desenharGraosSoltos() {
+    const bytesPorVertice = 4 * Float32Array.BYTES_PER_ELEMENT;
+    gl.bindBuffer(gl.ARRAY_BUFFER, verticesDosSoltos);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, bytesPorVertice, 0);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, bytesPorVertice, 2 * Float32Array.BYTES_PER_ELEMENT);
     gl.enableVertexAttribArray(1);
     gl.useProgram(soltos.programa);
     gl.uniform2f(soltos.uniforms.uResolucao, canvas.width, canvas.height);
     gl.uniform1f(soltos.uniforms.uTema, troca.destino);
     gl.uniform2f(soltos.uniforms.uColuna, coluna.centro, coluna.metade);
-    gl.drawArrays(gl.POINTS, 0, vertices.length / 4);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    desenharVerticesSoltos(nave.rastros(), gl.LINES);
+    desenharVerticesSoltos(nave.graosSoltos(), gl.POINTS);
+    gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(1);
   }
 

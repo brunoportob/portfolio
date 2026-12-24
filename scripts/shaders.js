@@ -214,7 +214,7 @@ export const SHADER_DO_GRAO = `
     float tubo = max(raio - 0.11, abs(ponto.z) - 0.52);
     float colar = max(raio - 0.2, abs(ponto.z) - 0.1);
     float bocal = max((raio - 0.07 - 0.45 * (-0.5 - ponto.z)) * 0.9, abs(ponto.z + 0.64) - 0.14);
-    float zDoPouso = ponto.z - 0.68 - 0.3 * uDesgaste.z;
+    float zDoPouso = ponto.z - 0.68;
     float pouso = max((raio - 0.13 + 0.45 * zDoPouso) * 0.9, abs(zDoPouso) - 0.13);
     return min(min(tubo, colar), min(bocal, pouso));
   }
@@ -226,9 +226,7 @@ export const SHADER_DO_GRAO = `
     ponto.xy = rotacao(numero * ENTRE_BRACOS) * ponto.xy;
     numero = mod(numero + 3.0, 3.0);
 
-    // Um braço se rompe de cada vez
-    float quebra = smoothstep(0.2 * numero, 0.2 * numero + 0.5, uDesgaste.z);
-    vec3 naPonta = ponto - vec3(1.0 + 0.35 * quebra, 0.0, 0.0);
+    vec3 naPonta = ponto - vec3(1.0, 0.0, 0.0);
     float modulo = numero < 0.5 ? distanciaAteMoradia(naPonta)
                  : numero < 1.5 ? distanciaAteEstufa(naPonta)
                  : distanciaAteTanques(naPonta);
@@ -383,7 +381,7 @@ export const SHADER_DO_GRAO = `
   }
 `;
 
-// Grãos soltos da nave: mais fortes que o desenho, para não se perderem no gás
+// Grãos soltos da nave e os riscos deles: mais fortes que o desenho, para não se perderem no gás
 export const SHADERS_DOS_SOLTOS = {
   vertice: `
     attribute vec2 aPosicao; // px, com o y para baixo
@@ -409,8 +407,7 @@ export const SHADERS_DOS_SOLTOS = {
       float foraDaColuna = smoothstep(-20.0, 60.0, abs(gl_FragCoord.x - uColuna.x) - uColuna.y);
       float escuro = mix(0.24, 1.0, foraDaColuna);
       float claro = mix(0.80, 0.0, foraDaColuna);
-      float corDeFundo = mix(0.039, 0.965, uTema);
-      gl_FragColor = vec4(vec3(mix(corDeFundo, mix(escuro, claro, uTema), vLuz)), 1.0);
+      gl_FragColor = vec4(vec3(mix(escuro, claro, uTema)), vLuz);
     }
   `,
 };

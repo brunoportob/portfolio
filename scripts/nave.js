@@ -1,10 +1,10 @@
 // O Cata-vento, a nave que segue o mouse. Quanto mais perto do buraco negro, mais a maré a estica e
-// arranca grãos dela, que entram em órbita. Perto demais, ela mesma entra em órbita e
-// se desmancha num anel, que se apaga no horizonte. Depois os grãos saem à
+// arranca grãos dela, que entram em órbita. Perto demais, ela inteira vira grãos, que
+// escorrem num fio e formam um anel, até se apagar no horizonte. Depois eles saem à
 // esquerda do texto, esticados, e remontam a nave. Posições em px, com o y para baixo.
 
 import { criarGraos } from "./graos.js";
-import { criarLente, entrarEmOrbita, orbitar } from "./orbita.js";
+import { criarLente } from "./orbita.js";
 
 const RAPIDEZ = { seguir: 5, presenca: 6, tombo: 6, desgaste: 4 }; // maior = responde mais depressa
 const GIRO = 0.4; // radianos por segundo
@@ -15,7 +15,7 @@ const TOMBO = { porPixel: 0.004, maximo: 0.55 };
 
 // Distâncias até o centro do buraco negro, em relação ao tamanho dele na tela
 // (`soltura`: o quanto o mouse se afasta para a nave voltar a segui-lo)
-const GRAVIDADE = { alcance: 0.68, soltura: 0.5, captura: 0.36, puxao: 0.22, esticamento: 0.6 };
+const GRAVIDADE = { alcance: 0.68, soltura: 0.5, captura: 0.36, puxao: 0.22, esticamento: 0.3 };
 
 // No máximo, antes de cair
 const POEIRA_POR_SEGUNDO = 3200; // grãos
@@ -23,8 +23,7 @@ const DESGASTE_ANTES_DA_QUEDA = 0.55; // 0 inteira, 1 desmanchada
 
 const SOBRA_DE_GRAOS = 0.08; // os últimos, mais lentos, não seguram a volta
 
-const DURACAO_S = { desgaste: 1.8, sumico: 0.3, volta: 2.4 };
-const ESTICAMENTO_NA_QUEDA = 3.2;
+const DURACAO_S = { derretimento: 0.25, sumico: 0.3, volta: 2.4 };
 const VOLTA = { esticamento: 5.5, distancia: 260, oscilacoes: 0.9, remontagem: { inicio: 0.3, fim: 0.75 } };
 
 const SEM_ESTICAMENTO = { direcao: { x: 1, y: 0 }, quanto: 1 };
@@ -68,7 +67,7 @@ export function criarNave({ aoReaparecer }) {
   const inclinacao = () => [POSE.horizontal + nave.tombo.horizontal, POSE.vertical + nave.tombo.vertical];
   let etapa = voar;
   let tempoNaEtapa = 0;
-  let inicioDaQueda;
+  let desgasteNaCaptura;
 
   function mudarPara(novaEtapa) {
     etapa = novaEtapa;
@@ -120,9 +119,9 @@ export function criarNave({ aoReaparecer }) {
     if (!mouse.presente) return;
 
     if (distancia < GRAVIDADE.captura * buracoNegro.tamanho) {
-      inicioDaQueda = { esticamento: nave.esticamento.quanto, desgaste: nave.desgaste.quanto };
-      entrarEmOrbita(nave, lente);
-      mudarPara(desmanchar);
+      desgasteNaCaptura = nave.desgaste.quanto;
+      graos.derreter(nave, inclinacao(), lente, buracoNegro);
+      mudarPara(derreter);
     }
   }
 
@@ -132,26 +131,10 @@ export function criarNave({ aoReaparecer }) {
     return { x: Math.cos(angulo), y: Math.sin(angulo) };
   }
 
-  function desmanchar(segundos, { buracoNegro, lente }) {
-    const progresso = Math.min(tempoNaEtapa / DURACAO_S.desgaste, 1);
-    const desgasteAnterior = nave.desgaste.quanto;
-    orbitar(nave, segundos, 1);
-    lente.levarATela(nave);
-
-    const { angulo } = emRelacaoAoCentro(nave, buracoNegro);
-    const direcao = { x: Math.cos(angulo), y: Math.sin(angulo) };
-    nave.esticamento = {
-      direcao,
-      quanto: misturar(inicioDaQueda.esticamento, ESTICAMENTO_NA_QUEDA, progresso),
-    };
-    nave.desgaste = {
-      lado: ladoVoltadoPara(direcao),
-      quanto: misturar(inicioDaQueda.desgaste, 1, progresso),
-    };
-    nave.presenca = 1;
-    tombarPara(0, 0, segundos);
-    graos.soltarDesgastados(desgasteAnterior, nave, inclinacao(), lente);
-
+  // Os grãos já estão por cima da nave: o desenho dela só se apaga embaixo deles
+  function derreter() {
+    const progresso = Math.min(tempoNaEtapa / DURACAO_S.derretimento, 1);
+    nave.desgaste = { ...nave.desgaste, quanto: misturar(desgasteNaCaptura, 1, progresso) };
     if (progresso === 1) mudarPara(escorrer);
   }
 
@@ -203,9 +186,10 @@ export function criarNave({ aoReaparecer }) {
     estado: nave,
     inclinacao,
     graosSoltos: graos.soltos,
+    rastros: graos.rastros,
     atualizar(segundos, ambiente) {
       tempoNaEtapa += segundos;
-      nave.giro += GIRO * segundos;
+      if (etapa !== derreter) nave.giro += GIRO * segundos;
       const lente = criarLente(ambiente.buracoNegro);
       graos.orbitar(segundos, lente);
       etapa(segundos, { ...ambiente, lente });

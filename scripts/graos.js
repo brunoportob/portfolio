@@ -8,7 +8,13 @@ import { RAIO_DA_NAVE } from "./shaders.js";
 
 const QUANTIDADE = 16000;
 const PARTE_GRAUDA = 0.85; // dos grãos: têm 2 px em vez de 1
-const RITMO = { minimo: 0.8, maximo: 1.25 }; // da descida até o horizonte
+const RITMO = { minimo: 0.65, maximo: 1.5 }; // da descida até o horizonte
+const DESVIO_DA_ORBITA = 0.45; // radianos, para mais ou para menos
+const ARRANQUE_NA_QUEDA_S = { perto: 0.45, longe: 1.7 }; // a ponta mais perto do buraco negro escorre primeiro
+const RASTRO = { rapidez: 13, maximo: 60 }; // o quanto o fim do risco persegue o grão; px
+const BRILHO_NO_FIO = { inicial: 0.55, minimo: 0.15, maximo: 0.8 }; // cada grão tem o seu, para o fio ter textura
+const BRILHO_DO_RASTRO = 0.4; // em relação ao do grão
+const TEMPO_ATE_AFINAR_S = 0.9; // em órbita, o grão solto vira poeira fina
 const PRESO = 0;
 const EM_ORBITA = 1;
 const VOLTANDO = 2;
@@ -80,10 +86,29 @@ function criarGrao() {
     ritmo: entre(RITMO.minimo, RITMO.maximo),
     tamanho: Math.random() < PARTE_GRAUDA ? 2 : 1,
     estado: PRESO,
+    desvio: entre(-DESVIO_DA_ORBITA, DESVIO_DA_ORBITA),
     x: 0,
     y: 0,
     luz: 1,
+    rastroX: 0, // onde termina o risco que o grão deixa
+    rastroY: 0,
   };
+}
+
+// Todos começam iguais, no tom médio da nave, e ganham o brilho próprio conforme escorrem
+function brilhoNoFio({ luz, sorteio, tempoEmOrbita }) {
+  const { inicial, minimo, maximo } = BRILHO_NO_FIO;
+  const proprio = minimo + (maximo - minimo) * sorteio ** 2;
+  return luz * (inicial + (proprio - inicial) * Math.min(tempoEmOrbita / TEMPO_ATE_AFINAR_S, 1));
+}
+
+function arrastarRastro(grao, segundos) {
+  const quanto = 1 - Math.exp(-RASTRO.rapidez * segundos);
+  grao.rastroX += (grao.x - grao.rastroX) * quanto;
+  grao.rastroY += (grao.y - grao.rastroY) * quanto;
+  // Ao passar por trás do buraco negro a imagem salta de lado: ali não há risco
+  const saltou = Math.hypot(grao.x - grao.rastroX, grao.y - grao.rastroY) > RASTRO.maximo;
+  if (saltou) Object.assign(grao, { rastroX: grao.x, rastroY: grao.y });
 }
 
 // Prepara a conta de onde cada ponto da nave aparece na tela: o caminho inverso do
@@ -121,11 +146,12 @@ function momentoDeSoltar({ ponto, sorteio }, { lado }) {
 export function criarGraos() {
   const graos = Array.from({ length: QUANTIDADE }, criarGrao);
   const vertices = new Float32Array(QUANTIDADE * 4);
+  const verticesDosRastros = new Float32Array(QUANTIDADE * 8);
 
-  function soltar(grao, nave, posicionar, lente) {
-    posicionar(grao, nave);
-    entrarEmOrbita(grao, lente);
-    grao.estado = EM_ORBITA;
+  // Espera o grão já estar no lugar dele na tela
+  function soltar(grao, lente, arranque) {
+    entrarEmOrbita(grao, lente, { arranque, desvio: grao.desvio });
+    Object.assign(grao, { estado: EM_ORBITA, rastroX: grao.x, rastroY: grao.y });
   }
 
   return {
@@ -136,17 +162,30 @@ export function criarGraos() {
       for (let vez = 0; vez < inteiros; vez++) {
         const grao = graos[Math.floor(Math.random() * QUANTIDADE)];
         const estaFragil = momentoDeSoltar(grao, nave.desgaste) < nave.desgaste.quanto + FAIXA_FRAGIL;
-        if (grao.estado === PRESO && estaFragil) soltar(grao, nave, posicionar, lente);
+        if (grao.estado !== PRESO || !estaFragil) continue;
+        posicionar(grao, nave);
+        soltar(grao, lente);
       }
     },
 
-    /** Solta os grãos cujo momento ficou entre o desgaste anterior e o atual. */
-    soltarDesgastados(anterior, nave, inclinacao, lente) {
+    /**
+     * Transforma em grãos tudo o que resta da nave. Cada um cai por conta própria: os de
+     * perto do buraco negro logo disparam e os de longe demoram, e a nave escorre num fio.
+     */
+    derreter(nave, inclinacao, lente, buracoNegro) {
       const posicionar = criarProjecao(nave, inclinacao);
-      graos.forEach((grao) => {
-        if (grao.estado !== PRESO) return;
-        const momento = momentoDeSoltar(grao, nave.desgaste);
-        if (momento > anterior && momento <= nave.desgaste.quanto) soltar(grao, nave, posicionar, lente);
+      const restantes = graos.filter(
+        (grao) => grao.estado === PRESO && momentoDeSoltar(grao, nave.desgaste) > nave.desgaste.quanto
+      );
+      restantes.forEach((grao) => posicionar(grao, nave));
+
+      const distancias = restantes.map(({ x, y }) => Math.hypot(x - buracoNegro.x, y - buracoNegro.y));
+      const maisPerto = distancias.reduce((menor, distancia) => Math.min(menor, distancia), Infinity);
+      const maisLonge = distancias.reduce((maior, distancia) => Math.max(maior, distancia), 0);
+      const { perto, longe } = ARRANQUE_NA_QUEDA_S;
+      restantes.forEach((grao, indice) => {
+        const afastamento = (distancias[indice] - maisPerto) / Math.max(maisLonge - maisPerto, 1);
+        soltar(grao, lente, perto + (longe - perto) * afastamento);
       });
     },
 
@@ -154,8 +193,12 @@ export function criarGraos() {
       graos.forEach((grao) => {
         if (grao.estado !== EM_ORBITA) return;
         orbitar(grao, segundos, grao.ritmo);
-        if (sumiuNoHorizonte(grao)) grao.estado = PRESO;
-        else lente.levarATela(grao);
+        if (sumiuNoHorizonte(grao)) {
+          grao.estado = PRESO;
+          return;
+        }
+        lente.levarATela(grao);
+        arrastarRastro(grao, segundos);
       });
     },
 
@@ -180,14 +223,28 @@ export function criarGraos() {
     /** Os grãos soltos em sequência [x, y, tamanho, luz, x, y, tamanho, luz, ...]. */
     soltos() {
       let usados = 0;
-      graos.forEach(({ estado, x, y, tamanho, luz }) => {
-        if (estado === PRESO) return;
-        vertices[usados++] = x;
-        vertices[usados++] = y;
-        vertices[usados++] = tamanho;
-        vertices[usados++] = luz;
+      graos.forEach((grao) => {
+        if (grao.estado === PRESO) return;
+        const escorrendo = grao.estado === EM_ORBITA;
+        const afinou = escorrendo && grao.tempoEmOrbita > TEMPO_ATE_AFINAR_S * grao.sorteio;
+        vertices[usados++] = grao.x;
+        vertices[usados++] = grao.y;
+        vertices[usados++] = afinou ? 1 : grao.tamanho;
+        vertices[usados++] = escorrendo ? brilhoNoFio(grao) : grao.luz;
       });
       return vertices.subarray(0, usados);
+    },
+
+    /** Os riscos dos grãos em órbita, no mesmo formato: o fim apagado e a ponta acesa de cada um. */
+    rastros() {
+      let usados = 0;
+      graos.forEach((grao) => {
+        if (grao.estado !== EM_ORBITA) return;
+        const { x, y, rastroX, rastroY } = grao;
+        verticesDosRastros.set([rastroX, rastroY, 1, 0, x, y, 1, brilhoNoFio(grao) * BRILHO_DO_RASTRO], usados);
+        usados += 8;
+      });
+      return verticesDosRastros.subarray(0, usados);
     },
   };
 }

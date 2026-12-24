@@ -9,8 +9,8 @@ export const RAPIDEZ_DO_DISCO = 4; // segundos do disco a cada segundo real
 // Dali para dentro não existe órbita estável: tudo mergulha
 const ULTIMA_ORBITA_ESTAVEL = 3;
 const QUEDA = { noDisco: 0.4, noMergulho: 2.4 }; // raios por segundo
-const ALINHAMENTO_COM_O_DISCO = 1.3; // por segundo: as órbitas tombadas se deitam no disco
-const ARRANQUE_S = 0.6; // até o corpo pegar a velocidade da órbita
+const ALINHAMENTO_COM_O_DISCO = 0.7; // por segundo: as órbitas tombadas se deitam no disco
+const ARRANQUE_S = 0.6; // até o corpo pegar a velocidade da órbita, se ninguém disser outro tempo
 const LUZ_MINIMA = 0.06;
 const DOPPLER = 0.1; // bem menor que o real, para os destroços não sumirem no gás
 
@@ -85,16 +85,25 @@ export function criarLente({ x: centroX, y: centroY, tamanho, inclinacao, giro }
   };
 }
 
-/** Começa a órbita a partir de onde o corpo está na tela, no sentido em que o disco gira. */
-export function entrarEmOrbita(corpo, lente) {
+/**
+ * Começa a órbita a partir de onde o corpo está na tela, no sentido em que o disco gira.
+ * `desvio`, em radianos, tomba a órbita sem tirar o corpo do lugar: é o que faz corpos
+ * vizinhos se separarem aos poucos, em vez de andarem juntos como uma folha.
+ */
+export function entrarEmOrbita(corpo, lente, { arranque = ARRANQUE_S, desvio = 0 } = {}) {
   lente.levarAoEspaco(corpo);
   const { direcaoX, direcaoY, direcaoZ } = corpo;
 
   // O eixo mais próximo do eixo do disco, entre os perpendiculares à direção do corpo
   const tamanho = Math.max(Math.sqrt(1 - direcaoY * direcaoY), 1e-4);
-  corpo.eixoX = (-direcaoY * direcaoX) / tamanho;
-  corpo.eixoY = (1 - direcaoY * direcaoY) / tamanho;
-  corpo.eixoZ = (-direcaoY * direcaoZ) / tamanho;
+  const eixoX = (-direcaoY * direcaoX) / tamanho;
+  const eixoY = (1 - direcaoY * direcaoY) / tamanho;
+  const eixoZ = (-direcaoY * direcaoZ) / tamanho;
+  const [seno, cosseno] = [Math.sin(desvio), Math.cos(desvio)];
+  corpo.eixoX = eixoX * cosseno + (direcaoY * eixoZ - direcaoZ * eixoY) * seno;
+  corpo.eixoY = eixoY * cosseno + (direcaoZ * eixoX - direcaoX * eixoZ) * seno;
+  corpo.eixoZ = eixoZ * cosseno + (direcaoX * eixoY - direcaoY * eixoX) * seno;
+  corpo.arranque = arranque;
   corpo.tempoEmOrbita = 0;
   corpo.luz = 1;
 }
@@ -102,7 +111,7 @@ export function entrarEmOrbita(corpo, lente) {
 /** Avança a órbita: quanto mais perto do centro, mais rápida, sempre descendo aos poucos. */
 export function orbitar(corpo, segundos, ritmo) {
   corpo.tempoEmOrbita += segundos;
-  const embalo = Math.min(corpo.tempoEmOrbita / ARRANQUE_S, 1);
+  const embalo = Math.min(corpo.tempoEmOrbita / corpo.arranque, 1) ** 2;
   const lentidao = lentidaoPerto(corpo.raio);
   const volta = ((GIRO_DO_GAS * RAPIDEZ_DO_DISCO) / corpo.raio ** 1.5) * lentidao * embalo * segundos;
   const mergulho = Math.max(ULTIMA_ORBITA_ESTAVEL - corpo.raio, 0);
