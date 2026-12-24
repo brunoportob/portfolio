@@ -1,8 +1,9 @@
 // Fundo animado em WebGL: um buraco negro granulado que reage ao mouse, aos
-// cliques e à rolagem, com uma nave em anel que segue o cursor. Na troca de tema, a nova cor se espalha pela tela num
+// cliques e à rolagem, com uma nave em anel que segue o mouse. Na troca de tema, a nova cor se espalha pela tela num
 // "dissolver" granulado.
 
 import { criarInteracao } from "./interacao.js";
+import { criarNave } from "./nave.js";
 import { SHADER_DA_CENA, SHADER_DE_VERTICE, SHADER_DO_GRAO } from "./shaders.js";
 
 const TEMA_ESCURO = 0;
@@ -82,7 +83,7 @@ function redimensionarTelaDaCena(gl, telaDaCena, { largura, altura }) {
 
 function medirColuna(coluna) {
   const { left, width } = coluna.getBoundingClientRect();
-  return { centro: left + width / 2, metade: width / 2, fim: left + width };
+  return { inicio: left, centro: left + width / 2, metade: width / 2, fim: left + width };
 }
 
 // Em telas largas, o buraco negro fica no espaço à direita do texto.
@@ -94,9 +95,15 @@ function enquadrar(coluna) {
       x: coluna.fim + larguraLateral * 0.54,
       y: innerHeight * 0.44,
       escala: Math.min(innerHeight, Math.max(larguraLateral * 1.7, 620)),
+      aoLadoDoTexto: true,
     };
   }
-  return { x: innerWidth * 0.76, y: innerHeight * 0.3, escala: Math.max(innerWidth * 0.8, 520) };
+  return {
+    x: innerWidth * 0.76,
+    y: innerHeight * 0.3,
+    escala: Math.max(innerWidth * 0.8, 520),
+    aoLadoDoTexto: false,
+  };
 }
 
 function posicionarCamera({ horizontal, vertical, rolagem }) {
@@ -113,6 +120,7 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
   criarTrianguloDeTelaCheia(gl);
   const telaDaCena = criarTelaDaCena(gl);
   const interacao = criarInteracao();
+  const nave = criarNave({ aoAtravessar: interacao.soltarOnda });
 
   const troca = {
     origem: valorDoTema(temaInicial),
@@ -165,11 +173,28 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     return suavizar(progresso);
   }
 
+  // O buraco negro se desloca um pouco no sentido contrário ao do mouse
+  function posicaoDoBuracoNegro() {
+    return {
+      x: enquadramento.x - interacao.camera.horizontal * DESLOCAMENTO_COM_O_MOUSE,
+      y: enquadramento.y - interacao.camera.vertical * DESLOCAMENTO_COM_O_MOUSE,
+      tamanho: enquadramento.escala,
+      aoLadoDoTexto: enquadramento.aoLadoDoTexto,
+    };
+  }
+
+  function moverNave(segundos) {
+    nave.atualizar(segundos, {
+      mouse: interacao.mouse,
+      buracoNegro: posicaoDoBuracoNegro(),
+      saida: { x: coluna.inicio / 2, y: innerHeight / 2 },
+    });
+  }
+
   function desenharCena(agora) {
     const { programa, uniforms } = cena;
     const { inclinacao, giro } = posicionarCamera(interacao.camera);
-    const x = enquadramento.x - interacao.camera.horizontal * DESLOCAMENTO_COM_O_MOUSE;
-    const y = enquadramento.y - interacao.camera.vertical * DESLOCAMENTO_COM_O_MOUSE;
+    const { x, y } = posicaoDoBuracoNegro();
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, telaDaCena);
     gl.viewport(0, 0, tamanhoDaCena.largura, tamanhoDaCena.altura);
@@ -184,18 +209,21 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
 
   function desenharGrao(agora) {
     const { programa, uniforms } = grao;
-    const { cursor } = interacao;
+    const { x, y, presenca, escala, giro, esticamento } = nave.estado;
+    const buracoNegro = posicaoDoBuracoNegro();
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(programa);
     gl.uniform2f(uniforms.uResolucao, canvas.width, canvas.height);
     gl.uniform2f(uniforms.uColuna, coluna.centro, coluna.metade);
-    gl.uniform2f(uniforms.uCursor, cursor.x, innerHeight - cursor.y);
-    gl.uniform1f(uniforms.uForcaDoCursor, cursor.presenca);
-    gl.uniform2f(uniforms.uInclinacaoDaNave, ...interacao.inclinacaoDaNave());
-    gl.uniform2f(uniforms.uBuracoNegro, enquadramento.x, innerHeight - enquadramento.y);
-    gl.uniform1f(uniforms.uTempo, agora / MS_POR_SEGUNDO);
+    gl.uniform2f(uniforms.uNave, x, innerHeight - y);
+    gl.uniform1f(uniforms.uPresencaDaNave, presenca);
+    gl.uniform1f(uniforms.uEscalaDaNave, escala);
+    gl.uniform1f(uniforms.uGiroDaNave, giro);
+    gl.uniform3f(uniforms.uEsticamento, esticamento.x, -esticamento.y, esticamento.quanto);
+    gl.uniform2f(uniforms.uInclinacaoDaNave, ...nave.inclinacao());
+    gl.uniform2f(uniforms.uBuracoNegro, buracoNegro.x, innerHeight - buracoNegro.y);
     gl.uniform3fv(uniforms.uOndas, interacao.ondasParaOShader(agora));
     gl.uniform1f(uniforms.uProgresso, progressoDaTroca(agora));
     gl.uniform1f(uniforms.uTemaDeOrigem, troca.origem);
@@ -212,6 +240,7 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     const segundos = Math.min(Math.max(agora - quadroAnterior, 0) / MS_POR_SEGUNDO, INTERVALO_MAXIMO_S);
     quadroAnterior = agora;
     interacao.atualizar(segundos);
+    moverNave(segundos);
     reduzirCenaSeEstiverLento(segundos);
     desenhar(agora);
     requestAnimationFrame(animar);
