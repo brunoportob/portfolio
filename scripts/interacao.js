@@ -1,10 +1,14 @@
-import { aproximar } from "./nave.js";
 import { MAXIMO_DE_ONDAS } from "./shaders.js";
 
 const MS_POR_SEGUNDO = 1000;
 const DURACAO_DA_ONDA_S = 3;
 const RAPIDEZ_DA_CAMERA = 2.5; // menor = movimento mais pesado
 const SEM_ONDA = [0, 0, -1];
+
+// Aproxima o valor do alvo no mesmo ritmo em qualquer taxa de quadros
+function aproximar(valor, alvo, rapidez, segundos) {
+  return valor + (alvo - valor) * (1 - Math.exp(-rapidez * segundos));
+}
 
 function progressoDaRolagem() {
   const alturaRolavel = document.documentElement.scrollHeight - innerHeight;
@@ -13,17 +17,13 @@ function progressoDaRolagem() {
 
 /** Acompanha mouse, cliques e rolagem, e devolve valores suavizados a cada quadro. */
 export function criarInteracao() {
-  const mouse = { x: innerWidth / 2, y: innerHeight / 2, presente: false };
+  const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
   const camera = { horizontal: 0, vertical: 0, rolagem: progressoDaRolagem() };
   let ondas = [];
 
   addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
     if (pointerType === "touch") return;
-    Object.assign(mouse, { x: clientX, y: clientY, presente: true });
-  });
-
-  document.documentElement.addEventListener("pointerleave", () => {
-    mouse.presente = false;
+    Object.assign(mouse, { x: clientX, y: clientY });
   });
 
   function soltarOnda({ x, y }) {
@@ -50,5 +50,5 @@ export function criarInteracao() {
     return [...ativas, ...vazias].flat();
   }
 
-  return { mouse, camera, atualizar, soltarOnda, ondasParaOShader };
+  return { camera, atualizar, ondasParaOShader };
 }
