@@ -2,6 +2,7 @@
 // 1. CENA: o buraco negro em tons de cinza, em baixa resolução (é a parte cara).
 // 2. GRAO: a cena vira pontos na resolução da tela, com a nave, as ondas e a troca de tema.
 
+export const RAIO_DA_NAVE = 52; // px
 export const MAXIMO_DE_ONDAS = 4;
 
 export const SHADER_DE_VERTICE = `
@@ -143,6 +144,7 @@ export const SHADER_DO_GRAO = `
   uniform float uEscalaDaNave;
   uniform vec3  uEsticamento;    // xy: direção; z: quanto (1 = forma normal)
   uniform float uGiroDaNave;     // radianos
+  uniform vec3  uDesgaste;       // xy: lado que se desmancha primeiro; z: 0 inteira, 1 desmanchada
   uniform vec2  uInclinacaoDaNave; // radianos
   uniform vec2  uBuracoNegro;    // px: de onde vem a luz da nave
   uniform vec3  uOndas[${MAXIMO_DE_ONDAS}]; // x, y em px e idade em segundos (negativa = sem onda)
@@ -150,7 +152,7 @@ export const SHADER_DO_GRAO = `
   uniform float uTemaDeDestino;
   uniform float uProgresso;      // 0 a 1 durante a troca de tema
 
-  const float RAIO_DA_NAVE = 52.0;
+  const float RAIO_DA_NAVE = ${RAIO_DA_NAVE.toFixed(1)};
   const float SETOR = 0.5235988;   // um doze avos de volta
   const float VELOCIDADE_DA_ONDA = 620.0;
   const float LARGURA_DA_ONDA = 46.0;
@@ -227,6 +229,14 @@ export const SHADER_DO_GRAO = `
     return (direcao * aoLongo + lateral * atravessado) / uEscalaDaNave;
   }
 
+  // 1 onde a nave ainda está inteira. A mesma conta está em graos.js, que solta os
+  // grãos no momento em que eles somem daqui.
+  float aindaInteira(vec2 noEixo, vec2 pixelDaNave) {
+    float variacao = 1.0 - 0.7 * length(uDesgaste.xy);
+    float momento = 0.5 - 0.35 * dot(noEixo, uDesgaste.xy) + variacao * (hash(floor(pixelDaNave)) - 0.5);
+    return uDesgaste.z <= 0.0 ? 1.0 : step(uDesgaste.z, momento);
+  }
+
   // x: luz da nave; y: quanto ela tapa o que está atrás
   vec2 nave(vec2 afastamento) {
     vec2 noAnel = afastamento / RAIO_DA_NAVE;
@@ -243,7 +253,7 @@ export const SHADER_DO_GRAO = `
     }
 
     // Um contorno vazio separa a nave do disco do buraco negro
-    float silhueta = 1.0 - smoothstep(0.1, 0.2, maisPerto);
+    float silhueta = (1.0 - smoothstep(0.1, 0.2, maisPerto)) * (1.0 - uDesgaste.z);
     float luz = 0.0;
     if (maisPerto < 0.02) {
       vec3 superficie = superficieDaNave(ponto);
@@ -251,6 +261,7 @@ export const SHADER_DO_GRAO = `
       float deFrente = smoothstep(0.35, 0.8, superficie.z);
       float iluminada = max(dot(superficie.xy, ladoDoBuracoNegro), 0.0);
       luz = 0.08 + 0.9 * deFrente + 0.6 * iluminada;
+      luz *= aindaInteira(paraOEixoDaNave(ponto).xy, afastamento);
     }
     return vec2(luz, silhueta) * uPresencaDaNave;
   }
@@ -269,7 +280,7 @@ export const SHADER_DO_GRAO = `
       float distancia = length(afastamento - motor.xy * RAIO_DA_NAVE);
       brilho += exp(-distancia / 2.2) * 1.2 + exp(-distancia / 8.0) * 0.16;
     }
-    return brilho * uPresencaDaNave;
+    return brilho * uPresencaDaNave * max(1.0 - 2.0 * uDesgaste.z, 0.0);
   }
 
   // xy: deslocamento da imagem; z: luz da crista
@@ -329,3 +340,26 @@ export const SHADER_DO_GRAO = `
     gl_FragColor = vec4(mix(corDeFundo, corDoPonto, pontoAceso), 1.0);
   }
 `;
+
+// Grãos soltos da nave: mais fortes que o desenho, para não se perderem no gás
+export const SHADERS_DOS_SOLTOS = {
+  vertice: `
+    attribute vec2 aPosicao; // px, com o y para baixo
+    attribute float aTamanho;
+    uniform vec2 uResolucao;
+
+    void main() {
+      vec2 naTela = (floor(aPosicao) + 0.5) / uResolucao * 2.0 - 1.0;
+      gl_Position = vec4(naTela.x, -naTela.y, 0.0, 1.0);
+      gl_PointSize = aTamanho;
+    }
+  `,
+  fragmento: `
+    precision mediump float;
+    uniform float uTema; // 0 escuro, 1 claro
+
+    void main() {
+      gl_FragColor = vec4(mix(vec3(1.0), vec3(0.0), uTema), 1.0);
+    }
+  `,
+};

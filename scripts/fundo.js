@@ -4,7 +4,7 @@
 
 import { criarInteracao } from "./interacao.js";
 import { criarNave } from "./nave.js";
-import { SHADER_DA_CENA, SHADER_DE_VERTICE, SHADER_DO_GRAO } from "./shaders.js";
+import { SHADER_DA_CENA, SHADER_DE_VERTICE, SHADER_DO_GRAO, SHADERS_DOS_SOLTOS } from "./shaders.js";
 
 const TEMA_ESCURO = 0;
 const TEMA_CLARO = 1;
@@ -45,11 +45,12 @@ function localizarUniforms(gl, programa) {
   return Object.fromEntries(nomes.map((nome) => [nome, gl.getUniformLocation(programa, nome)]));
 }
 
-function criarPrograma(gl, shaderDeFragmento) {
+function criarPrograma(gl, shaderDeFragmento, shaderDeVertice = SHADER_DE_VERTICE) {
   const programa = gl.createProgram();
-  gl.attachShader(programa, compilarShader(gl, gl.VERTEX_SHADER, SHADER_DE_VERTICE));
+  gl.attachShader(programa, compilarShader(gl, gl.VERTEX_SHADER, shaderDeVertice));
   gl.attachShader(programa, compilarShader(gl, gl.FRAGMENT_SHADER, shaderDeFragmento));
   gl.bindAttribLocation(programa, 0, "aPosicao");
+  gl.bindAttribLocation(programa, 1, "aTamanho");
   gl.linkProgram(programa);
   if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) {
     throw new Error(`Programa WebGL não ligou: ${gl.getProgramInfoLog(programa)}`);
@@ -59,9 +60,15 @@ function criarPrograma(gl, shaderDeFragmento) {
 
 // Um único triângulo que cobre a tela inteira, usado pelas duas passadas
 function criarTrianguloDeTelaCheia(gl) {
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  const vertices = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
+  return vertices;
+}
+
+function usarVertices(gl, vertices) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 }
 
@@ -117,7 +124,9 @@ function posicionarCamera({ horizontal, vertical, rolagem }) {
 function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
   const cena = criarPrograma(gl, SHADER_DA_CENA);
   const grao = criarPrograma(gl, SHADER_DO_GRAO);
-  criarTrianguloDeTelaCheia(gl);
+  const soltos = criarPrograma(gl, SHADERS_DOS_SOLTOS.fragmento, SHADERS_DOS_SOLTOS.vertice);
+  const triangulo = criarTrianguloDeTelaCheia(gl);
+  const verticesDosSoltos = gl.createBuffer();
   const telaDaCena = criarTelaDaCena(gl);
   const interacao = criarInteracao();
   const nave = criarNave({ aoAtravessar: interacao.soltarOnda });
@@ -209,7 +218,7 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
 
   function desenharGrao(agora) {
     const { programa, uniforms } = grao;
-    const { x, y, presenca, escala, giro, esticamento } = nave.estado;
+    const { x, y, presenca, escala, giro, esticamento, desgaste } = nave.estado;
     const buracoNegro = posicaoDoBuracoNegro();
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -221,7 +230,8 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     gl.uniform1f(uniforms.uPresencaDaNave, presenca);
     gl.uniform1f(uniforms.uEscalaDaNave, escala);
     gl.uniform1f(uniforms.uGiroDaNave, giro);
-    gl.uniform3f(uniforms.uEsticamento, esticamento.x, -esticamento.y, esticamento.quanto);
+    gl.uniform3f(uniforms.uEsticamento, esticamento.direcao.x, -esticamento.direcao.y, esticamento.quanto);
+    gl.uniform3f(uniforms.uDesgaste, desgaste.lado.x, desgaste.lado.y, desgaste.quanto);
     gl.uniform2f(uniforms.uInclinacaoDaNave, ...nave.inclinacao());
     gl.uniform2f(uniforms.uBuracoNegro, buracoNegro.x, innerHeight - buracoNegro.y);
     gl.uniform3fv(uniforms.uOndas, interacao.ondasParaOShader(agora));
@@ -231,9 +241,29 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
+  function desenharGraosSoltos() {
+    const vertices = nave.graosSoltos();
+    if (vertices.length === 0) return;
+
+    // Cada grão: x, y e tamanho
+    const bytesPorGrao = 3 * Float32Array.BYTES_PER_ELEMENT;
+    gl.bindBuffer(gl.ARRAY_BUFFER, verticesDosSoltos);
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, bytesPorGrao, 0);
+    gl.vertexAttribPointer(1, 1, gl.FLOAT, false, bytesPorGrao, 2 * Float32Array.BYTES_PER_ELEMENT);
+    gl.enableVertexAttribArray(1);
+    gl.useProgram(soltos.programa);
+    gl.uniform2f(soltos.uniforms.uResolucao, canvas.width, canvas.height);
+    gl.uniform1f(soltos.uniforms.uTema, troca.destino);
+    gl.drawArrays(gl.POINTS, 0, vertices.length / 3);
+    gl.disableVertexAttribArray(1);
+  }
+
   function desenhar(agora) {
+    usarVertices(gl, triangulo);
     desenharCena(agora);
     desenharGrao(agora);
+    desenharGraosSoltos();
   }
 
   function animar(agora) {
