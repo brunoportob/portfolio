@@ -6,7 +6,7 @@
 import { entrarEmOrbita, orbitar, sumiuNoHorizonte } from "./orbita.js";
 import { RAIO_DA_NAVE } from "./shaders.js";
 
-const QUANTIDADE = 12000;
+const QUANTIDADE = 16000;
 const PARTE_GRAUDA = 0.85; // dos grãos: têm 2 px em vez de 1
 const RITMO = { minimo: 0.8, maximo: 1.25 }; // da descida até o horizonte
 const PRESO = 0;
@@ -34,10 +34,19 @@ function noTanque() {
   const angulo = entre(0, 2 * Math.PI);
   const distancia = 0.115 * Math.sqrt(Math.random());
   return {
-    x: 0.36 + umDosLados() * 0.13 + Math.cos(angulo) * distancia,
-    y: umDosLados() * 0.17 + Math.sin(angulo) * distancia,
+    x: -0.05 + Math.cos(angulo) * distancia,
+    y: umDosLados() * 0.175 + Math.sin(angulo) * distancia,
     z: entre(-0.08, 0.08),
   };
+}
+
+function naCarga() {
+  const lado = umDosLados();
+  const naFileiraDeDentro = Math.random() < 0.6;
+  if (naFileiraDeDentro) return naCaixa([0.255, 0.785], [lado * 0.09, lado * 0.24], [-0.09, 0.09]);
+  // A de fora é mais curta do lado do módulo de pouso
+  const comprimento = lado > 0 ? [0.255, 0.505] : [0.395, 0.785];
+  return naCaixa(comprimento, [lado * 0.26, lado * 0.41], [-0.09, 0.09]);
 }
 
 function noMotor() {
@@ -47,14 +56,17 @@ function noMotor() {
 
 // As partes da nave e que fração dos grãos fica em cada uma. As medidas são as do shader.
 const PARTES = [
-  { fracao: 0.36, sortear: noRadiador },
-  { fracao: 0.26, sortear: () => naCaixa([0.88, 1.16], [-0.42, 0.42], [-0.12, 0.12]) }, // habitat
-  { fracao: 0.04, sortear: () => naCaixa([1.15, 1.29], [-0.08, 0.08], [-0.08, 0.08]) }, // comando
-  { fracao: 0.09, sortear: () => naCaixa([-1.27, -0.96], [-0.08, 0.08], [-0.07, 0.07]) }, // reator
-  { fracao: 0.11, sortear: noTanque },
-  { fracao: 0.05, sortear: noMotor },
-  { fracao: 0.02, sortear: () => naCaixa([0.1, 0.14], [-0.5, 0.5], [0, 0]) }, // braço dos motores
-  { fracao: 0.07, sortear: () => naCaixa([-1, 1], [-0.07, 0.07], [0, 0]) }, // treliça
+  { fracao: 0.28, sortear: noRadiador },
+  { fracao: 0.26, sortear: naCarga },
+  { fracao: 0.2, sortear: () => naCaixa([0.9, 1.14], [-0.52, 0.52], [-0.1, 0.1]) }, // habitat
+  { fracao: 0.03, sortear: () => naCaixa([1.13, 1.28], [-0.07, 0.07], [-0.07, 0.07]) }, // comando
+  { fracao: 0.02, sortear: () => naCaixa([0.93, 1.11], [-0.81, -0.63], [0, 0]) }, // antena
+  { fracao: 0.03, sortear: () => naCaixa([0.58, 0.74], [0.26, 0.45], [-0.07, 0.07]) }, // módulo de pouso
+  { fracao: 0.05, sortear: () => naCaixa([-1.27, -0.96], [-0.08, 0.08], [-0.07, 0.07]) }, // reator
+  { fracao: 0.05, sortear: noTanque },
+  { fracao: 0.03, sortear: noMotor },
+  { fracao: 0.01, sortear: () => naCaixa([0.1, 0.14], [-0.5, 0.5], [0, 0]) }, // braço dos motores
+  { fracao: 0.04, sortear: () => naCaixa([-1, 1], [-0.07, 0.07], [0, 0]) }, // treliça
 ];
 
 // Um ponto qualquer da nave, em meios comprimentos da treliça

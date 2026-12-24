@@ -2,7 +2,7 @@
 // 1. CENA: o buraco negro em tons de cinza, em baixa resolução (é a parte cara).
 // 2. GRAO: a cena vira pontos na resolução da tela, com a nave, as ondas e a troca de tema.
 
-export const RAIO_DA_NAVE = 66; // px: meio comprimento da treliça
+export const RAIO_DA_NAVE = 92; // px: meio comprimento da treliça
 export const MAXIMO_DE_ONDAS = 4;
 
 // Unidade de distância: 1 = raio do horizonte de eventos
@@ -199,6 +199,29 @@ export const SHADER_DO_GRAO = `
     return max(max(asa, vao), abs(ponto.z) - 0.02);
   }
 
+  // Uma fileira de contêineres de cada lado da treliça, na altura pedida.
+  // Cada um tem a sua espessura e se solta a seu tempo.
+  float distanciaAteFileira(vec3 ponto, float altura, float primeiro, float ultimo) {
+    float numero = clamp(floor((ponto.x - 0.24) / 0.14), primeiro, ultimo);
+    float sorteio = hash(vec2(numero + altura * 40.0, step(0.0, ponto.y) + 3.0));
+    float folga = uDesgaste.z * (0.1 + 0.45 * sorteio);
+    vec3 noConteiner = vec3(ponto.x - 0.31 - 0.14 * numero, abs(ponto.y) - altura - folga, ponto.z);
+    return distanciaAteCaixa(noConteiner, vec3(0.055, 0.076, 0.06 + 0.07 * sorteio));
+  }
+
+  // De um lado a fileira de fora é mais curta, para dar lugar ao módulo de pouso
+  float distanciaAteCarga(vec3 ponto) {
+    vec2 deFora = ponto.y > 0.0 ? vec2(0.0, 1.0) : vec2(1.0, 3.0);
+    return min(distanciaAteFileira(ponto, 0.165, 0.0, 3.0), distanciaAteFileira(ponto, 0.335, deFora.x, deFora.y));
+  }
+
+  // Um cone truncado, acoplado pela base
+  float distanciaAteModuloDePouso(vec3 ponto) {
+    vec3 noModulo = ponto - vec3(0.66, 0.355 + 0.5 * uDesgaste.z, 0.0);
+    float largura = 0.095 - 0.35 * noModulo.y;
+    return max((length(noModulo.xz) - largura) * 0.94, abs(noModulo.y) - 0.1);
+  }
+
   // A Jangada: uma treliça comprida que gira de ponta a ponta para criar gravidade.
   // Numa ponta mora a tripulação; na outra, longe dela, fica o reator.
   // Medidas em meios comprimentos da treliça, que segue o x; a nave gira em volta do z.
@@ -209,27 +232,35 @@ export const SHADER_DO_GRAO = `
     float travessa = abs(mod(ponto.x, 0.16) - 0.08) - 0.016;
     float travessas = max(travessa, distanciaAteCaixa(ponto, vec3(1.0, 0.05, 0.02)));
 
-    // Habitat atravessado na ponta, em três gomos, com o módulo de comando à frente
+    // Habitat atravessado na ponta, em cinco gomos, com o módulo de comando à frente
     vec3 noHabitat = ponto - vec3(1.02 + 0.25 * solta, 0.0, 0.0);
-    float gomos = 0.025 * smoothstep(0.035, 0.0, abs(abs(noHabitat.y) - 0.13));
-    float habitat = length(noHabitat - vec3(0.0, clamp(noHabitat.y, -0.28, 0.28), 0.0)) - 0.15 + gomos;
-    float comando = distanciaAteCaixa(noHabitat - vec3(0.2, 0.0, 0.0), vec3(0.07, 0.08, 0.08));
+    float gomos = 0.03 * smoothstep(0.03, 0.0, abs(abs(abs(noHabitat.y) - 0.2) - 0.1));
+    float habitat = length(noHabitat - vec3(0.0, clamp(noHabitat.y, -0.4, 0.4), 0.0)) - 0.13 + gomos;
+    float comando = distanciaAteCaixa(noHabitat - vec3(0.18, 0.0, 0.0), vec3(0.08, 0.07, 0.07));
+
+    // Antena na ponta do habitat: um prato vazado com o receptor no meio
+    vec3 naAntena = noHabitat + vec3(0.0, 0.72 + 0.2 * solta, 0.0);
+    float raioDaAntena = length(naAntena.xy);
+    float prato = max(min(abs(raioDaAntena - 0.09) - 0.018, raioDaAntena - 0.03), abs(naAntena.z) - 0.02);
+    float mastro = distanciaAteCaixa(naAntena - vec3(0.0, 0.1, 0.0), vec3(0.014, 0.1, 0.014));
+    float antena = min(prato, mastro);
 
     // Reator, com o disco do escudo entre ele e o resto da nave
     vec3 noReator = ponto + vec3(1.12 + 0.25 * solta, 0.0, 0.0);
     float reator = length(noReator - vec3(clamp(noReator.x, -0.08, 0.04), 0.0, 0.0)) - 0.075;
     float escudo = max(abs(noReator.x - 0.14) - 0.025, length(noReator.yz) - 0.13);
 
-    // Quatro tanques e, nas pontas de um braço, os dois motores
-    vec3 noTanque = vec3(abs(ponto.x - 0.36) - 0.13, abs(ponto.y) - 0.17 - 0.2 * solta, ponto.z);
+    // Dois tanques e, nas pontas de um braço, os dois motores
+    vec3 noTanque = vec3(ponto.x + 0.05, abs(ponto.y) - 0.175 - 0.2 * solta, ponto.z);
     float tanques = length(noTanque) - 0.115;
     vec3 noMotor = vec3(ponto.x - MOTOR_X, abs(ponto.y), ponto.z);
     float braco = distanciaAteCaixa(noMotor, vec3(0.022, MOTOR_Y, 0.022));
     float motor = distanciaAteCaixa(noMotor - vec3(0.0, MOTOR_Y, 0.0), vec3(0.075, 0.05, 0.09));
 
     float estrutura = min(min(longarinas, travessas), min(braco, motor));
-    float pontas = min(min(habitat, comando), min(reator, escudo));
-    return min(min(estrutura, pontas), min(tanques, distanciaAteRadiadores(ponto)));
+    float pontas = min(min(min(habitat, comando), antena), min(reator, escudo));
+    float carga = min(distanciaAteCarga(ponto), distanciaAteModuloDePouso(ponto));
+    return min(min(min(estrutura, pontas), carga), min(tanques, distanciaAteRadiadores(ponto)));
   }
 
   vec3 paraOEixoDaNave(vec3 ponto) {
@@ -274,12 +305,12 @@ export const SHADER_DO_GRAO = `
   // x: luz da nave; y: quanto ela tapa o que está atrás
   vec2 nave(vec2 afastamento) {
     vec2 naNave = afastamento / RAIO_DA_NAVE;
-    if (uPresencaDaNave < 0.01 || length(naNave) > 1.9) return vec2(0.0);
+    if (uPresencaDaNave < 0.01 || length(naNave) > 1.7) return vec2(0.0);
 
     // Anda em linha reta da frente para o fundo até encostar na nave
     vec3 ponto = vec3(naNave, 1.4);
     float maisPerto = 1.0;
-    for (int passo = 0; passo < 36; passo++) {
+    for (int passo = 0; passo < 44; passo++) {
       float distancia = distanciaAteNave(paraOEixoDaNave(ponto));
       maisPerto = min(maisPerto, distancia);
       if (distancia < 0.012 || ponto.z < -1.4) break;
@@ -298,8 +329,12 @@ export const SHADER_DO_GRAO = `
       float iluminada = max(dot(superficie.xy, ladoDoBuracoNegro), 0.0);
       luz = 0.08 + 0.9 * deFrente + 0.6 * iluminada;
       // Os radiadores são escuros, para o casco claro se destacar
-      if (distanciaAteRadiadores(paraOEixoDaNave(ponto)) < 0.02) luz *= 0.6;
-      luz *= aindaInteira(paraOEixoDaNave(ponto).xy, afastamento);
+      vec3 noEixo = paraOEixoDaNave(ponto);
+      if (distanciaAteRadiadores(noEixo) < 0.02) luz *= 0.6;
+      // Contêineres vizinhos têm tons diferentes
+      vec2 conteiner = vec2(floor((noEixo.x - 0.24) / 0.14), floor(noEixo.y / 0.25));
+      if (distanciaAteCarga(noEixo) < 0.02) luz *= mix(0.35, 1.0, hash(conteiner + 9.0));
+      luz *= aindaInteira(noEixo.xy, afastamento);
     }
     return vec2(luz, silhueta) * uPresencaDaNave;
   }

@@ -7,7 +7,7 @@ import { criarGraos } from "./graos.js";
 import { criarLente, entrarEmOrbita, orbitar } from "./orbita.js";
 
 const RAPIDEZ = { seguir: 5, presenca: 6, tombo: 6, desgaste: 4 }; // maior = responde mais depressa
-const GIRO = 0.45; // radianos por segundo
+const GIRO = 0.28; // radianos por segundo
 
 // Pose em radianos: parada, a nave já aparece de lado; em movimento, tomba para onde vai
 const POSE = { horizontal: -0.45, vertical: 0.5 };
