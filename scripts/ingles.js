@@ -107,6 +107,16 @@ export const INGLES = new Map([
     "Time tracking and hours allocation per project. Replaced spreadsheets in the engineering team's monthly closing.",
   ],
 
+  // Páginas dos projetos
+  ["Acessar o site", "Visit the website"],
+  ["Outros projetos", "Other projects"],
+  ["O que você achou?", "What do you think?"],
+  ["Centro de Administração · Bruno Porto", "Admin Center · Bruno Porto"],
+  ["pfSense e UniFi MCP · Bruno Porto", "pfSense and UniFi MCP · Bruno Porto"],
+  ["Agendamento de Veículos · Bruno Porto", "Vehicle Booking · Bruno Porto"],
+  ["Gestão de Ativos · Bruno Porto", "Asset Management · Bruno Porto"],
+  ["Roleta de Prêmios · Bruno Porto", "Prize Wheel · Bruno Porto"],
+
   // Stack, contato e rodapé
   ["Mobile e desktop", "Mobile and desktop"],
   ["Integrações", "Integrations"],

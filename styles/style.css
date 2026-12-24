@@ -257,7 +257,8 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 
 .project-date { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .project-name { font-size: 16px; font-weight: 600; line-height: 1.4; }
-.project-name a:hover .arrow { transform: translate(2px, -2px); }
+.project-name a:not(.arrow):hover { text-decoration: underline; text-underline-offset: 4px; }
+.arrow:hover { color: var(--text); transform: translate(2px, -2px); }
 .arrow { display: inline-block; font-size: 13px; color: var(--muted); transition: transform .15s; }
 .project-body p { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 
@@ -300,6 +301,17 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 .featured .project:hover { border-color: var(--muted); }
 [data-view="grade"] .tags,
 .featured .tags { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* Página de um projeto */
+.back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 32px; font-size: 14px; color: var(--muted); transition: color .15s; }
+.back:hover { color: var(--text); }
+.project-page .project-date { display: block; margin-bottom: 8px; font-size: 13px; }
+.project-page .tags { margin-top: 24px; }
+.project-page .tag:hover { color: var(--muted); border-color: var(--line); } /* aqui a tag não é um botão */
+
+/* Comentários: o Disqus só fica com fundo transparente se o iframe usar o esquema claro */
+#disqus_thread { min-height: 320px; color-scheme: light; }
+#disqus_thread a { text-decoration: underline; }
 
 /* Stack */
 .stack { display: grid; grid-template-columns: 160px 1fr; gap: 12px 24px; font-size: 15px; }

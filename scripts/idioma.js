@@ -79,6 +79,8 @@ export function iniciarIdioma() {
       aplicar(botao.lang);
     })
   );
+  // Quem chega por um link com ?lang= continua no mesmo idioma nas outras páginas
+  if (new URLSearchParams(location.search).has("lang")) localStorage.setItem(CHAVE_DO_IDIOMA, raiz.lang);
   aplicar(raiz.lang === EM_INGLES ? EM_INGLES : PORTUGUES);
   raiz.classList.add("traduzido");
 }

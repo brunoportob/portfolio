@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Work Sync · Bruno Porto</title>
+  <meta name="description" content="Controle de ponto e distribuição de horas por projeto. Substituiu planilhas no fechamento mensal da engenharia.">
+  <meta property="og:title" content="Work Sync · Bruno Porto">
+  <meta property="og:description" content="Controle de ponto e distribuição de horas por projeto. Substituiu planilhas no fechamento mensal da engenharia.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/images/bruno-icon.png" type="image/png">
+
+  <!-- Aplica o tema e o idioma antes de desenhar a página, para não piscar -->
+  <script>
+    (function () {
+      var salvo = localStorage.getItem("tema");
+      var escuro = salvo ? salvo === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = escuro ? "dark" : "light";
+
+      var idioma = new URLSearchParams(location.search).get("lang") || localStorage.getItem("idioma");
+      if (idioma === "en") document.documentElement.lang = "en";
+    })();
+  </script>
+
+  <!-- Fontes: Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link href="/styles/style.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Gerado por ferramentas/gerar-paginas.mjs: não edite aqui, edite o index.html -->
+
+  <!-- Fundo animado em WebGL (desenhado por scripts/fundo.js) -->
+  <canvas id="fundo" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a href="/" class="brand">Bruno Porto</a>
+      <nav class="nav-links">
+        <a href="/#projetos">Projetos</a>
+        <a href="/#stack">Stack</a>
+        <a href="/#contato">Contato</a>
+      </nav>
+      <!-- Ícones: Lucide (lucide.dev) -->
+      <div class="lang-toggle" role="group" aria-label="Idioma">
+        <button type="button" lang="pt-br" aria-label="Português" aria-pressed="true">PT</button>
+        <button type="button" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <button class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <section class="intro project-page">
+      <a class="back" href="/#projetos"><span aria-hidden="true">←</span><span>Todos os projetos</span></a>
+      <time class="project-date" datetime="2025-08">Ago <span class="project-year">2025</span></time>
+      <h1>Work Sync</h1>
+      <p class="bio">Controle de ponto e distribuição de horas por projeto. Substituiu planilhas no fechamento mensal da engenharia.</p>
+      <div class="tags"><span class="tag">#web</span><span class="tag">#react</span><span class="tag">#typescript</span><span class="tag">#supabase</span></div>
+      <div class="links">
+        <a class="cta" href="https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20seu%20portfolio%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener"><svg class="icon icon-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Falar sobre um projeto</a>
+      </div>
+    </section>
+
+    <!-- Reações e comentários (scripts/comentarios.js) -->
+    <section id="comentarios" class="block" data-projeto="work-sync" data-titulo="Work Sync" hidden>
+      <h2>O que você achou?</h2>
+      <div id="disqus_thread"></div>
+    </section>
+
+    <section class="block">
+      <h2>Outros projetos</h2>
+      <ul class="featured">
+        <li class="project">
+          <time class="project-date" datetime="2026-12">Dez <span class="project-year">2026</span></time>
+          <div class="project-body">
+            <h3 class="project-name"><a href="/projetos/centro-de-administracao/">Centro de Administração</a></h3>
+            <p>Controle de acesso de todas as pessoas em todos os sistemas, com histórico de cada alteração.</p>
+          </div>
+          <div class="tags"><span class="tag">#web</span><span class="tag">#react</span><span class="tag">#postgresql</span><span class="tag">#rls</span></div>
+        </li>
+        <li class="project">
+          <time class="project-date" datetime="2026-12">Dez <span class="project-year">2026</span></time>
+          <div class="project-body">
+            <h3 class="project-name"><a href="/projetos/pfsense-e-unifi-mcp/">pfSense e UniFi MCP</a></h3>
+            <p>Conectores somente leitura para o Claude analisar firewall e rede Wi-Fi.</p>
+          </div>
+          <div class="tags"><span class="tag">#ia</span><span class="tag">#mcp</span><span class="tag">#typescript</span><span class="tag">#nodejs</span></div>
+        </li>
+        <li class="project">
+          <time class="project-date" datetime="2026-11">Nov <span class="project-year">2026</span></time>
+          <div class="project-body">
+            <h3 class="project-name"><a href="/projetos/planner-mcp/">Planner MCP</a></h3>
+            <p>Conecta o Claude ao Microsoft Planner para criar e atualizar tarefas por conversa.</p>
+          </div>
+          <div class="tags"><span class="tag">#ia</span><span class="tag">#mcp</span><span class="tag">#nextjs</span><span class="tag">#microsoft-graph</span></div>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <a href="/" class="footer-brand">Bruno Porto</a>
+        <p>© <span id="ano">2026</span> Bruno Porto.</p>
+      </div>
+      <nav class="footer-links" aria-label="Rodapé">
+        <a href="/#projetos">Projetos</a>
+        <a href="https://github.com/brunoportob" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/brunoportob/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20seu%20portfolio%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">WhatsApp</a>
+        <a href="mailto:brunoporto8124@gmail.com">E-mail</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="/scripts/main.js"></script>
+</body>
+</html>

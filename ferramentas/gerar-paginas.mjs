@@ -1,0 +1,125 @@
+// Gera projetos/<nome>/index.html a partir do index.html, que continua sendo a única fonte
+// dos textos, do cabeçalho e do rodapé. Uso, na raiz do repositório: node ferramentas/gerar-paginas.mjs
+
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+
+const RAIZ = new URL("../", import.meta.url);
+const PASTA = new URL("projetos/", RAIZ);
+const OUTROS_PROJETOS = 3;
+
+const inicio = readFileSync(new URL("index.html", RAIZ), "utf8").replace(/\r\n/g, "\n");
+
+function extrair(texto, padrao, oQue) {
+  const achado = texto.match(padrao);
+  if (!achado) throw new Error(`Não encontrei ${oQue} no index.html`);
+  return achado[1] ?? achado[0];
+}
+
+function trocar(texto, padrao, novo, oQue) {
+  extrair(texto, padrao, oQue);
+  return texto.replace(padrao, () => novo);
+}
+
+// Os links "#secao" só existem na página inicial
+const comLinksParaOInicio = (html) => html.replace(/href="#([^"]*)"/g, (_, secao) => `href="/${secao && `#${secao}`}"`);
+
+function lerProjeto(item) {
+  const link = extrair(item, /<h4 class="project-name"><a href="\/projetos\/[^"]+\/">[^<]+<\/a>/, "o link de um projeto");
+  return {
+    item,
+    slug: extrair(link, /projetos\/([^"]+)\//, "o endereço de um projeto"),
+    nome: extrair(link, /">([^<]+)<\/a>/, "o nome de um projeto"),
+    data: extrair(item, /<time[\s\S]*?<\/time>/, "a data de um projeto"),
+    descricao: extrair(item, /<p>([\s\S]*?)<\/p>/, "a descrição de um projeto"),
+    tags: [...item.matchAll(/<button class="tag"[^>]*>([^<]+)<\/button>/g)].map(([, tag]) => tag),
+    site: item.match(/class="arrow" href="([^"]+)"/)?.[1],
+  };
+}
+
+const marcarTags = (tags) => tags.map((tag) => `<span class="tag">${tag}</span>`).join("");
+
+function cartao({ slug, nome, data, descricao, tags }) {
+  return `
+        <li class="project">
+          ${data}
+          <div class="project-body">
+            <h3 class="project-name"><a href="/projetos/${slug}/">${nome}</a></h3>
+            <p>${descricao}</p>
+          </div>
+          <div class="tags">${marcarTags(tags)}</div>
+        </li>`;
+}
+
+function cabecaDaPagina({ nome, descricao }) {
+  const titulo = `${nome} · Bruno Porto`;
+  let cabeca = extrair(inicio, /^[\s\S]*?<\/head>/, "o <head>");
+  cabeca = trocar(cabeca, /<title>.*<\/title>/, `<title>${titulo}</title>`, "o título");
+  cabeca = trocar(cabeca, /<meta name="description".*>/, `<meta name="description" content="${descricao}">`, "a descrição");
+  cabeca = trocar(cabeca, /<meta property="og:title".*>/, `<meta property="og:title" content="${titulo}">`, "o og:title");
+  return trocar(cabeca, /<meta property="og:description".*>/, `<meta property="og:description" content="${descricao}">`, "a og:description");
+}
+
+const cabecalho = comLinksParaOInicio(
+  trocar(extrair(inicio, /<header[\s\S]*?<\/header>/, "o cabeçalho"), /\s*<label class="search">[\s\S]*?<\/label>/, "", "a pesquisa")
+);
+const rodape = comLinksParaOInicio(extrair(inicio, /<footer[\s\S]*?<\/footer>/, "o rodapé"));
+const botaoDeContato = extrair(inicio, /<a class="cta"[\s\S]*?<\/a>/, "o botão de contato");
+
+function pagina(projeto, outros) {
+  const { slug, nome, data, descricao, tags, site } = projeto;
+  const linkDoSite = site ? `\n        <a href="${site}" target="_blank" rel="noopener"><span>Acessar o site</span><span aria-hidden="true">↗</span></a>` : "";
+
+  return `${cabecaDaPagina(projeto)}
+<body>
+  <!-- Gerado por ferramentas/gerar-paginas.mjs: não edite aqui, edite o index.html -->
+
+  <!-- Fundo animado em WebGL (desenhado por scripts/fundo.js) -->
+  <canvas id="fundo" aria-hidden="true"></canvas>
+
+  ${cabecalho}
+
+  <main class="wrap">
+
+    <section class="intro project-page">
+      <a class="back" href="/#projetos"><span aria-hidden="true">←</span><span>Todos os projetos</span></a>
+      ${data}
+      <h1>${nome}</h1>
+      <p class="bio">${descricao}</p>
+      <div class="tags">${marcarTags(tags)}</div>
+      <div class="links">
+        ${botaoDeContato}${linkDoSite}
+      </div>
+    </section>
+
+    <!-- Reações e comentários (scripts/comentarios.js) -->
+    <section id="comentarios" class="block" data-projeto="${slug}" data-titulo="${nome}" hidden>
+      <h2>O que você achou?</h2>
+      <div id="disqus_thread"></div>
+    </section>
+
+    <section class="block">
+      <h2>Outros projetos</h2>
+      <ul class="featured">${outros.map(cartao).join("")}
+      </ul>
+    </section>
+
+  </main>
+
+  ${rodape}
+
+  <script type="module" src="/scripts/main.js"></script>
+</body>
+</html>
+`;
+}
+
+const projetos = [...inicio.matchAll(/<li class="project"[\s\S]*?<\/li>/g)].map(([item]) => lerProjeto(item));
+
+rmSync(PASTA, { recursive: true, force: true }); // some com a página de projeto removido ou renomeado
+projetos.forEach((projeto, posicao) => {
+  const seguintes = [...projetos.slice(posicao + 1), ...projetos.slice(0, posicao)].slice(0, OUTROS_PROJETOS);
+  const pasta = new URL(`${projeto.slug}/`, PASTA);
+  mkdirSync(pasta, { recursive: true });
+  writeFileSync(new URL("index.html", pasta), pagina(projeto, seguintes));
+});
+console.log(`${projetos.length} páginas geradas em projetos/`);
