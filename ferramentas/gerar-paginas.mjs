@@ -97,13 +97,20 @@ function listaDeDetalhes(itens) {
       </ul>`;
 }
 
-function secoesDoProjeto({ sobre, recursos, porDentro, imagem }) {
-  return `${imagem ? figura(imagem) : ""}
+function caminho(passos) {
+  return `
+      <ol class="flow">${passos.map(([passo]) => `
+        <li>${passo}</li>`).join("")}
+      </ol>`;
+}
+
+function secoesDoProjeto({ sobre, recursos, porDentro, imagens = [], fluxo }) {
+  return `${imagens.map(figura).join("")}
     <section class="block">
       <h2>Sobre o projeto</h2>
       <div class="about">${sobre.map(([texto]) => `
         <p>${texto}</p>`).join("")}
-      </div>
+      </div>${fluxo ? caminho(fluxo) : ""}
     </section>
 
     <section class="block">
@@ -171,8 +178,8 @@ ${secoesDoProjeto(projeto.conteudo)}
 }
 
 function traducoesDoProjeto(projeto) {
-  const { sobre, recursos, porDentro, imagem } = projeto.conteudo;
-  return [...sobre, ...recursos.flat(), ...porDentro.flat(), ...(imagem ? [imagem.legenda] : []), linksParaConversar(projeto)];
+  const { sobre, recursos, porDentro, imagens = [], fluxo = [] } = projeto.conteudo;
+  return [...sobre, ...recursos.flat(), ...porDentro.flat(), ...fluxo, ...imagens.map(({ legenda }) => legenda), linksParaConversar(projeto)];
 }
 
 // Um texto repetido em dois projetos só pode ter uma tradução

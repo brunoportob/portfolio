@@ -58,6 +58,18 @@ export const INGLES_DOS_PROJETOS = [
     "Anything that touches accounts runs in a server function, away from the browser."
   ],
   [
+    "Pessoa",
+    "Person"
+  ],
+  [
+    "Sistemas",
+    "Systems"
+  ],
+  [
+    "Papéis",
+    "Roles"
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Centro%20de%20Administra%C3%A7%C3%A3o%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Centro%20de%20Administra%C3%A7%C3%A3o%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
   ],
@@ -134,6 +146,22 @@ export const INGLES_DOS_PROJETOS = [
     "A simulated pfSense and UniFi controller allow testing without touching the real network."
   ],
   [
+    "Você pergunta",
+    "You ask"
+  ],
+  [
+    "O Claude consulta",
+    "Claude queries"
+  ],
+  [
+    "A rede responde",
+    "The network answers"
+  ],
+  [
+    "Você recebe a análise",
+    "You get the analysis"
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20pfSense%20e%20UniFi%20MCP%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20pfSense%20e%20UniFi%20MCP%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
   ],
@@ -194,12 +222,28 @@ export const INGLES_DOS_PROJETOS = [
     "Communication with Planner goes through Microsoft Graph, Microsoft's own API."
   ],
   [
+    "Você conta a tarefa",
+    "You describe the task"
+  ],
+  [
+    "O Claude organiza",
+    "Claude organizes it"
+  ],
+  [
+    "O Planner registra",
+    "Planner stores it"
+  ],
+  [
+    "A equipe acompanha",
+    "The team follows it"
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Planner%20MCP%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Planner%20MCP%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
   ],
   [
-    "Site institucional de uma empresa de automação e engenharia industrial, refeito do zero para substituir o WordPress.",
-    "Company website for an industrial automation and engineering firm, rebuilt from scratch to replace WordPress."
+    "Site institucional de uma empresa de automação e engenharia industrial, que substituiu o WordPress.",
+    "Company website for an industrial automation and engineering firm, which replaced WordPress."
   ],
   [
     "O visitante chega pelo setor em que atua ou pela solução que procura, e em qualquer página encontra um caminho curto para pedir orçamento.",
@@ -342,12 +386,32 @@ export const INGLES_DOS_PROJETOS = [
     "The import from the old system can be repeated, and new numbering continues where the old one stopped."
   ],
   [
+    "Pedido",
+    "Request"
+  ],
+  [
+    "Aprovação",
+    "Approval"
+  ],
+  [
+    "Compra",
+    "Purchase"
+  ],
+  [
+    "Recebimento",
+    "Delivery"
+  ],
+  [
+    "Conferência",
+    "Check"
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20SUPRA%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20SUPRA%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
   ],
   [
-    "Para apresentar um time na abertura de um evento de cultura, em vez de slides, um jornal. O site tem cara de impresso clássico, com manchetes, editorias e expediente.",
-    "To introduce a team at the opening of a culture event, a newspaper instead of slides. The site looks like a classic print edition, with headlines, sections and a masthead."
+    "Um jornal digital para apresentar um time na abertura de um evento de cultura. O site tem cara de impresso clássico, com manchetes, editorias e expediente.",
+    "A digital newspaper to introduce a team at the opening of a culture event. The site looks like a classic print edition, with headlines, sections and a masthead."
   ],
   [
     "Cada valor da empresa virou uma dinâmica curta, que o visitante joga no celular ou no computador, guiado por um mascote animado.",
@@ -426,6 +490,14 @@ export const INGLES_DOS_PROJETOS = [
     "The content is there without JavaScript; the activities are layered on top."
   ],
   [
+    "Capa da edição",
+    "The edition's front page"
+  ],
+  [
+    "Um dos jogos: checagem de fatos",
+    "One of the games: fact check"
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20DNA%20Day%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20DNA%20Day%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
   ],
@@ -434,8 +506,8 @@ export const INGLES_DOS_PROJETOS = [
     "A culture program only works if people take part and trust the rules. Metta Experience turns behaviors and training into coins, levels and rewards."
   ],
   [
-    "O colaborador acompanha a sua jornada pelo aplicativo. O RH cuida do programa por um painel na web, da validação das evidências à loja.",
-    "Employees follow their journey in the app. HR runs the program from a web dashboard, from validating evidence to managing the store."
+    "O colaborador acompanha a sua jornada pelo aplicativo. O RH cuida do programa por um painel na web.",
+    "Employees follow their journey in the app. HR runs the program from a web dashboard."
   ],
   [
     "Evidências",
@@ -506,6 +578,26 @@ export const INGLES_DOS_PROJETOS = [
     "Notifications never carry sensitive information."
   ],
   [
+    "Comportamento",
+    "Behavior"
+  ],
+  [
+    "Evidência",
+    "Evidence"
+  ],
+  [
+    "Validação",
+    "Validation"
+  ],
+  [
+    "Moedas e níveis",
+    "Coins and levels"
+  ],
+  [
+    "Loja",
+    "Store"
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Metta%20Experience%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Metta%20Experience%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
   ],
@@ -566,20 +658,40 @@ export const INGLES_DOS_PROJETOS = [
     "Whoever logs a departure cannot change it later, and every status change goes into the history."
   ],
   [
-    "Um código, dois sistemas",
-    "One codebase, two platforms"
+    "Feito para o celular",
+    "Built for mobile"
   ],
   [
-    "Feito com Expo e React Native, que atendem Android e iPhone com a mesma base.",
-    "Built with Expo and React Native, which serve Android and iPhone from the same codebase."
+    "Aplicativo em Expo e React Native, com os dados no Supabase.",
+    "An Expo and React Native app, with data on Supabase."
+  ],
+  [
+    "Período",
+    "Dates"
+  ],
+  [
+    "Carro livre",
+    "Available car"
+  ],
+  [
+    "Reserva",
+    "Booking"
+  ],
+  [
+    "Saída",
+    "Departure"
+  ],
+  [
+    "Retorno",
+    "Return"
   ],
   [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Agendamento%20de%20Ve%C3%ADculos%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Agendamento%20de%20Ve%C3%ADculos%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
   ],
   [
-    "Site de um fabricante de máquinas de embalagem industrial, em português e inglês, para atender clientes daqui e de fora.",
-    "Website for an industrial packaging machine manufacturer, in Portuguese and English, to serve clients in Brazil and abroad."
+    "Site de um fabricante de máquinas de embalagem industrial, em português e inglês.",
+    "Website for an industrial packaging machine manufacturer, in Portuguese and English."
   ],
   [
     "Quem compra uma máquina também vai precisar de peças e de suporte. Por isso o contato já chega separado por assunto.",
@@ -610,12 +722,28 @@ export const INGLES_DOS_PROJETOS = [
     "React with Vite, deployed on Vercel, with no server to maintain."
   ],
   [
+    "Visitante",
+    "Visitor"
+  ],
+  [
+    "Idioma",
+    "Language"
+  ],
+  [
+    "Assunto",
+    "Subject"
+  ],
+  [
+    "Contato",
+    "Contact"
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Filipac%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Filipac%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
   ],
   [
-    "Todo equipamento de TI tem uma história: quem usa, onde está, o que já foi feito nele. Em planilha, essa história se perde rápido.",
-    "Every piece of IT equipment has a history: who uses it, where it is, what has been done to it. In a spreadsheet, that history gets lost quickly."
+    "Todo equipamento de TI tem uma história: quem usa, onde está, o que já foi feito nele. Sem um registro único, essa história se perde rápido.",
+    "Every piece of IT equipment has a history: who uses it, where it is, what has been done to it. Without a single record, that history gets lost quickly."
   ],
   [
     "Aqui cada equipamento tem uma ficha completa e um QR Code. Quem está na frente da máquina aponta a câmera e chega à ficha dela.",
@@ -668,6 +796,14 @@ export const INGLES_DOS_PROJETOS = [
   [
     "O que cada pessoa pode fazer depende do papel dela.",
     "What each person can do depends on their role."
+  ],
+  [
+    "Equipamento",
+    "Device"
+  ],
+  [
+    "Ficha",
+    "Record"
   ],
   [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Gest%C3%A3o%20de%20Ativos%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
@@ -788,6 +924,14 @@ export const INGLES_DOS_PROJETOS = [
   [
     "Pessoas e projetos ficam em uma base comum, que outros sistemas também usam.",
     "People and projects live in a common database that other systems also use."
+  ],
+  [
+    "Projeto e etapa",
+    "Project and stage"
+  ],
+  [
+    "Fechamento do mês",
+    "Monthly closing"
   ],
   [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Work%20Sync%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",

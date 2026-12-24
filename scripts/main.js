@@ -1,4 +1,5 @@
 import { iniciarBarra } from "./barra.js";
+import { iniciarContato } from "./contato.js";
 import { iniciarComentarios } from "./comentarios.js";
 import { iniciarFundo } from "./fundo.js";
 import { iniciarIdioma } from "./idioma.js";
@@ -84,6 +85,7 @@ preencherAnoDoRodape();
 prepararCascataDoTexto();
 iniciarBarra();
 if (document.getElementById("projetos")) iniciarProjetos();
+if (document.getElementById("formulario")) iniciarContato();
 iniciarIdioma(); // depois dos projetos, para traduzir também os destaques
 iniciarComentarios();
 irParaASecaoDoEndereco();

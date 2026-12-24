@@ -2,10 +2,12 @@
 // Cada texto é um par [português, inglês]; quem monta as páginas é o gerar-paginas.mjs.
 //
 // sobre: parágrafos · recursos: o que o projeto faz, [título, explicação]
-// porDentro: decisões técnicas, [título, explicação] · imagem: opcional, em images/projetos/
+// porDentro: decisões técnicas, [título, explicação] 
+// fluxo: opcional, o caminho em passos curtos · imagens: opcional, em images/projetos/
 
 export const CONTEUDO = {
   "centro-de-administracao": {
+    fluxo: [["Pessoa","Person"], ["Sistemas","Systems"], ["Papéis","Roles"], ["Histórico","History"]],
     sobre: [
       [
         "Quando uma empresa tem vários sistemas, cada um com a sua lista de usuários, fica difícil responder a uma pergunta simples: quem tem acesso a quê?",
@@ -29,6 +31,7 @@ export const CONTEUDO = {
   },
 
   "pfsense-e-unifi-mcp": {
+    fluxo: [["Você pergunta","You ask"], ["O Claude consulta","Claude queries"], ["A rede responde","The network answers"], ["Você recebe a análise","You get the analysis"]],
     sobre: [
       [
         "Investigar um problema de rede costuma exigir várias telas: regras no firewall, clientes no Wi-Fi, registros em outro lugar.",
@@ -54,6 +57,7 @@ export const CONTEUDO = {
   },
 
   "planner-mcp": {
+    fluxo: [["Você conta a tarefa","You describe the task"], ["O Claude organiza","Claude organizes it"], ["O Planner registra","Planner stores it"], ["A equipe acompanha","The team follows it"]],
     sobre: [
       [
         "Registrar tarefas é o tipo de trabalho que todo mundo adia. O Planner MCP deixa isso para a conversa: basta contar ao Claude o que precisa ser feito.",
@@ -77,16 +81,18 @@ export const CONTEUDO = {
   },
 
   mettabr: {
-    imagem: {
-      arquivo: "mettabr.webp",
-      largura: 1264,
-      altura: 632,
-      legenda: ["Página inicial do site", "The website's home page"],
-    },
+    imagens: [
+      {
+        arquivo: "mettabr.webp",
+        largura: 1264,
+        altura: 632,
+        legenda: ["Página inicial do site", "The website's home page"],
+      },
+    ],
     sobre: [
       [
-        "Site institucional de uma empresa de automação e engenharia industrial, refeito do zero para substituir o WordPress.",
-        "Company website for an industrial automation and engineering firm, rebuilt from scratch to replace WordPress.",
+        "Site institucional de uma empresa de automação e engenharia industrial, que substituiu o WordPress.",
+        "Company website for an industrial automation and engineering firm, which replaced WordPress.",
       ],
       [
         "O visitante chega pelo setor em que atua ou pela solução que procura, e em qualquer página encontra um caminho curto para pedir orçamento.",
@@ -106,6 +112,7 @@ export const CONTEUDO = {
   },
 
   supra: {
+    fluxo: [["Pedido","Request"], ["Aprovação","Approval"], ["Compra","Purchase"], ["Recebimento","Delivery"], ["Conferência","Check"]],
     sobre: [
       [
         "Um pedido de material passa por muita gente: quem precisa, quem aprova, quem compra, quem recebe e quem confere a nota. O SUPRA acompanha esse caminho inteiro.",
@@ -132,10 +139,24 @@ export const CONTEUDO = {
   },
 
   "dna-day": {
+    imagens: [
+      {
+        arquivo: "dna-day.webp",
+        largura: 802,
+        altura: 470,
+        legenda: ["Capa da edição", "The edition's front page"],
+      },
+      {
+        arquivo: "dna-day-jogos.webp",
+        largura: 802,
+        altura: 470,
+        legenda: ["Um dos jogos: checagem de fatos", "One of the games: fact check"],
+      },
+    ],
     sobre: [
       [
-        "Para apresentar um time na abertura de um evento de cultura, em vez de slides, um jornal. O site tem cara de impresso clássico, com manchetes, editorias e expediente.",
-        "To introduce a team at the opening of a culture event, a newspaper instead of slides. The site looks like a classic print edition, with headlines, sections and a masthead.",
+        "Um jornal digital para apresentar um time na abertura de um evento de cultura. O site tem cara de impresso clássico, com manchetes, editorias e expediente.",
+        "A digital newspaper to introduce a team at the opening of a culture event. The site looks like a classic print edition, with headlines, sections and a masthead.",
       ],
       [
         "Cada valor da empresa virou uma dinâmica curta, que o visitante joga no celular ou no computador, guiado por um mascote animado.",
@@ -158,14 +179,15 @@ export const CONTEUDO = {
   },
 
   "metta-experience": {
+    fluxo: [["Comportamento","Behavior"], ["Evidência","Evidence"], ["Validação","Validation"], ["Moedas e níveis","Coins and levels"], ["Loja","Store"]],
     sobre: [
       [
         "Um programa de cultura só funciona se as pessoas participam e confiam nas regras. O Metta Experience transforma comportamentos e treinamentos em moedas, níveis e recompensas.",
         "A culture program only works if people take part and trust the rules. Metta Experience turns behaviors and training into coins, levels and rewards.",
       ],
       [
-        "O colaborador acompanha a sua jornada pelo aplicativo. O RH cuida do programa por um painel na web, da validação das evidências à loja.",
-        "Employees follow their journey in the app. HR runs the program from a web dashboard, from validating evidence to managing the store.",
+        "O colaborador acompanha a sua jornada pelo aplicativo. O RH cuida do programa por um painel na web.",
+        "Employees follow their journey in the app. HR runs the program from a web dashboard.",
       ],
     ],
     recursos: [
@@ -184,6 +206,7 @@ export const CONTEUDO = {
   },
 
   "agendamento-de-veiculos": {
+    fluxo: [["Período","Dates"], ["Carro livre","Available car"], ["Reserva","Booking"], ["Saída","Departure"], ["Retorno","Return"]],
     sobre: [
       [
         "Em uma frota compartilhada, o problema é saber qual carro está livre, quem está com ele e quando volta. O aplicativo responde às três perguntas no celular.",
@@ -203,15 +226,16 @@ export const CONTEUDO = {
     porDentro: [
       [["Sem reserva em dobro", "No double booking"], ["Quem impede dois agendamentos do mesmo carro no mesmo horário é o próprio banco de dados.", "The database itself prevents two bookings of the same car at the same time."]],
       [["Registro confiável", "Reliable records"], ["Quem registrou uma saída não pode alterá-la depois, e toda mudança de status entra no histórico.", "Whoever logs a departure cannot change it later, and every status change goes into the history."]],
-      [["Um código, dois sistemas", "One codebase, two platforms"], ["Feito com Expo e React Native, que atendem Android e iPhone com a mesma base.", "Built with Expo and React Native, which serve Android and iPhone from the same codebase."]],
+      [["Feito para o celular", "Built for mobile"], ["Aplicativo em Expo e React Native, com os dados no Supabase.", "An Expo and React Native app, with data on Supabase."]],
     ],
   },
 
   filipac: {
+    fluxo: [["Visitante","Visitor"], ["Idioma","Language"], ["Assunto","Subject"], ["Contato","Contact"]],
     sobre: [
       [
-        "Site de um fabricante de máquinas de embalagem industrial, em português e inglês, para atender clientes daqui e de fora.",
-        "Website for an industrial packaging machine manufacturer, in Portuguese and English, to serve clients in Brazil and abroad.",
+        "Site de um fabricante de máquinas de embalagem industrial, em português e inglês.",
+        "Website for an industrial packaging machine manufacturer, in Portuguese and English.",
       ],
       [
         "Quem compra uma máquina também vai precisar de peças e de suporte. Por isso o contato já chega separado por assunto.",
@@ -228,10 +252,11 @@ export const CONTEUDO = {
   },
 
   "gestao-de-ativos": {
+    fluxo: [["Equipamento","Device"], ["QR Code","QR code"], ["Ficha","Record"], ["Histórico","History"]],
     sobre: [
       [
-        "Todo equipamento de TI tem uma história: quem usa, onde está, o que já foi feito nele. Em planilha, essa história se perde rápido.",
-        "Every piece of IT equipment has a history: who uses it, where it is, what has been done to it. In a spreadsheet, that history gets lost quickly.",
+        "Todo equipamento de TI tem uma história: quem usa, onde está, o que já foi feito nele. Sem um registro único, essa história se perde rápido.",
+        "Every piece of IT equipment has a history: who uses it, where it is, what has been done to it. Without a single record, that history gets lost quickly.",
       ],
       [
         "Aqui cada equipamento tem uma ficha completa e um QR Code. Quem está na frente da máquina aponta a câmera e chega à ficha dela.",
@@ -251,12 +276,14 @@ export const CONTEUDO = {
   },
 
   "roleta-de-premios": {
-    imagem: {
-      arquivo: "roleta-de-premios.webp",
-      largura: 1640,
-      altura: 969,
-      legenda: ["Modo tela cheia, para projetar no evento", "Full-screen mode, for projecting at the event"],
-    },
+    imagens: [
+      {
+        arquivo: "roleta-de-premios.webp",
+        largura: 1640,
+        altura: 969,
+        legenda: ["Modo tela cheia, para projetar no evento", "Full-screen mode, for projecting at the event"],
+      },
+    ],
     sobre: [
       [
         "Um sorteio de brindes precisa prender a atenção de quem assiste e não pode falhar na hora. A roleta é um aplicativo para Windows que funciona sem internet.",
@@ -281,6 +308,7 @@ export const CONTEUDO = {
   },
 
   "work-sync": {
+    fluxo: [["Horas do ponto","Clocked hours"], ["Projeto e etapa","Project and stage"], ["Fechamento do mês","Monthly closing"]],
     sobre: [
       [
         "No fechamento do mês, a engenharia precisa saber quantas horas foram para cada projeto. Antes, isso era montado em planilhas.",
