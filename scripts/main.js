@@ -24,7 +24,7 @@ function preencherAnoDoRodape() {
 
 // Cada bloco volta com um pequeno atraso, de cima para baixo
 function prepararCascataDoTexto() {
-  document.querySelectorAll(".nav-inner, .intro, .block, .footer").forEach((bloco, posicao) => {
+  document.querySelectorAll(".nav-inner, .intro, .block, .footer-inner").forEach((bloco, posicao) => {
     bloco.classList.add("fade");
     bloco.style.setProperty("--i", posicao);
   });

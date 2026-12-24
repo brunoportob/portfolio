@@ -107,9 +107,10 @@ export const INGLES = new Map([
     "Time tracking and hours allocation per project. Replaced spreadsheets in the engineering team's monthly closing.",
   ],
 
-  // Stack e contato
+  // Stack, contato e rodapé
   ["Mobile e desktop", "Mobile and desktop"],
   ["Integrações", "Integrations"],
   ["Deploy e infra", "Deployment and infrastructure"],
   ["Tem um projeto em mente? Me conte o que você precisa.", "Have a project in mind? Tell me what you need."],
+  ["Rodapé", "Footer"],
 ]);

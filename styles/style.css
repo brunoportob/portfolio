@@ -8,6 +8,7 @@
   --line: #e5e5e5;
   --hover: rgba(0, 0, 0, .04);
   --surface: rgba(246, 246, 246, .82);
+  --footer: #ececec;
 }
 
 [data-theme="dark"] {
@@ -17,6 +18,7 @@
   --line: #262626;
   --hover: rgba(255, 255, 255, .05);
   --surface: rgba(10, 10, 10, .78);
+  --footer: #141414;
 }
 
 :root {
@@ -309,7 +311,26 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 .contact span { color: var(--muted); }
 
 /* Rodapé */
-.footer { padding: 40px 24px 56px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.footer {
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+  background: var(--footer);
+  transition: background-color .6s; /* acompanha o fundo na troca de tema */
+  color: var(--muted);
+  font-size: 13px;
+}
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding-block: 36px;
+}
+.footer-brand { color: var(--text); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--mono); font-size: 12px; }
+.footer-links a { transition: color .15s; }
+.footer-links a:hover { color: var(--text); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
