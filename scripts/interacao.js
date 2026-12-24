@@ -2,13 +2,24 @@ import { MAXIMO_DE_ONDAS } from "./shaders.js";
 
 const MS_POR_SEGUNDO = 1000;
 const DURACAO_DA_ONDA_S = 3;
-const RAPIDEZ_DO_CURSOR = 12; // maior = segue o mouse mais de perto
+const RAPIDEZ_DA_NAVE = 5; // maior = segue o mouse mais de perto
+const RAPIDEZ_DA_PRESENCA = 6;
 const RAPIDEZ_DA_CAMERA = 2.5; // menor = movimento mais pesado
+
+// Pose da nave, em radianos: parada, ela já aparece de lado; em movimento, tomba para onde vai
+const POSE_DA_NAVE = { horizontal: -0.45, vertical: 0.5 };
+const TOMBO_DA_NAVE = { porPixel: 0.004, maximo: 0.55 };
+
 const SEM_ONDA = [0, 0, -1];
 
 // Aproxima o valor do alvo no mesmo ritmo em qualquer taxa de quadros
 function aproximar(valor, alvo, rapidez, segundos) {
   return valor + (alvo - valor) * (1 - Math.exp(-rapidez * segundos));
+}
+
+function tombo(distanciaAteOMouse) {
+  const { porPixel, maximo } = TOMBO_DA_NAVE;
+  return Math.max(-maximo, Math.min(maximo, distanciaAteOMouse * porPixel));
 }
 
 function progressoDaRolagem() {
@@ -40,9 +51,9 @@ export function criarInteracao() {
   });
 
   function atualizar(segundos) {
-    cursor.x = aproximar(cursor.x, alvo.x, RAPIDEZ_DO_CURSOR, segundos);
-    cursor.y = aproximar(cursor.y, alvo.y, RAPIDEZ_DO_CURSOR, segundos);
-    cursor.presenca = aproximar(cursor.presenca, alvo.presenca, RAPIDEZ_DO_CURSOR / 2, segundos);
+    cursor.x = aproximar(cursor.x, alvo.x, RAPIDEZ_DA_NAVE, segundos);
+    cursor.y = aproximar(cursor.y, alvo.y, RAPIDEZ_DA_NAVE, segundos);
+    cursor.presenca = aproximar(cursor.presenca, alvo.presenca, RAPIDEZ_DA_PRESENCA, segundos);
 
     // De -1 a 1, a partir do centro da tela
     const horizontal = (alvo.x / innerWidth) * 2 - 1;
@@ -50,6 +61,13 @@ export function criarInteracao() {
     camera.horizontal = aproximar(camera.horizontal, horizontal, RAPIDEZ_DA_CAMERA, segundos);
     camera.vertical = aproximar(camera.vertical, vertical, RAPIDEZ_DA_CAMERA, segundos);
     camera.rolagem = aproximar(camera.rolagem, progressoDaRolagem(), RAPIDEZ_DA_CAMERA, segundos);
+  }
+
+  function inclinacaoDaNave() {
+    return [
+      POSE_DA_NAVE.horizontal + tombo(alvo.x - cursor.x),
+      POSE_DA_NAVE.vertical + tombo(alvo.y - cursor.y),
+    ];
   }
 
   // Lista de tamanho fixo [x, y, idade, x, y, idade, ...], como o shader espera
@@ -61,5 +79,5 @@ export function criarInteracao() {
     return [...ativas, ...vazias].flat();
   }
 
-  return { cursor, camera, atualizar, ondasParaOShader };
+  return { cursor, camera, atualizar, inclinacaoDaNave, ondasParaOShader };
 }

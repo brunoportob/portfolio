@@ -1,5 +1,5 @@
 // Fundo animado em WebGL: um buraco negro granulado que reage ao mouse, aos
-// cliques e à rolagem. Na troca de tema, a nova cor se espalha pela tela num
+// cliques e à rolagem, com uma nave em anel que segue o cursor. Na troca de tema, a nova cor se espalha pela tela num
 // "dissolver" granulado.
 
 import { criarInteracao } from "./interacao.js";
@@ -193,6 +193,9 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     gl.uniform2f(uniforms.uColuna, coluna.centro, coluna.metade);
     gl.uniform2f(uniforms.uCursor, cursor.x, innerHeight - cursor.y);
     gl.uniform1f(uniforms.uForcaDoCursor, cursor.presenca);
+    gl.uniform2f(uniforms.uInclinacaoDaNave, ...interacao.inclinacaoDaNave());
+    gl.uniform2f(uniforms.uBuracoNegro, enquadramento.x, innerHeight - enquadramento.y);
+    gl.uniform1f(uniforms.uTempo, agora / MS_POR_SEGUNDO);
     gl.uniform3fv(uniforms.uOndas, interacao.ondasParaOShader(agora));
     gl.uniform1f(uniforms.uProgresso, progressoDaTroca(agora));
     gl.uniform1f(uniforms.uTemaDeOrigem, troca.origem);

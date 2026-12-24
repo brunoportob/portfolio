@@ -140,12 +140,17 @@ export const SHADER_DO_GRAO = `
   uniform vec2  uColuna;         // px: centro e metade da largura da coluna de texto
   uniform vec2  uCursor;         // px
   uniform float uForcaDoCursor;  // 0 sem cursor, 1 com cursor
+  uniform vec2  uInclinacaoDaNave; // radianos
+  uniform vec2  uBuracoNegro;    // px: de onde vem a luz da nave
+  uniform float uTempo;          // segundos
   uniform vec3  uOndas[${MAXIMO_DE_ONDAS}]; // x, y em px e idade em segundos (negativa = sem onda)
   uniform float uTemaDeOrigem;   // 0 escuro, 1 claro
   uniform float uTemaDeDestino;
   uniform float uProgresso;      // 0 a 1 durante a troca de tema
 
-  const float RAIO_DA_LENTE = 46.0;
+  const float RAIO_DA_NAVE = 52.0;
+  const float GIRO_DA_NAVE = 0.45; // radianos por segundo
+  const float SETOR = 0.5235988;   // um doze avos de volta
   const float VELOCIDADE_DA_ONDA = 620.0;
   const float LARGURA_DA_ONDA = 46.0;
 
@@ -163,16 +168,98 @@ export const SHADER_DO_GRAO = `
     return soma;
   }
 
-  // O cursor é um pequeno buraco negro: curva a imagem e tem um anel de luz
-  vec2 desvioDoCursor(vec2 afastamento) {
-    float distanciaAoQuadrado = max(dot(afastamento, afastamento), 60.0);
-    return -afastamento * RAIO_DA_LENTE * RAIO_DA_LENTE / distanciaAoQuadrado * uForcaDoCursor;
+  mat2 rotacao(float angulo) {
+    float s = sin(angulo);
+    float c = cos(angulo);
+    return mat2(c, -s, s, c);
   }
 
-  float anelDoCursor(float distancia) {
-    float anel = exp(-pow((distancia - RAIO_DA_LENTE * 0.62) / 5.0, 2.0)) * 0.55;
-    float halo = exp(-distancia / 55.0) * 0.16 * smoothstep(12.0, 30.0, distancia);
-    return (anel + halo) * uForcaDoCursor;
+  float distanciaAteCaixa(vec3 ponto, vec3 metade) {
+    vec3 fora = abs(ponto) - metade;
+    return length(max(fora, 0.0)) + min(max(fora.x, max(fora.y, fora.z)), 0.0);
+  }
+
+  // Nave em anel: doze módulos em volta de um eixo, com a cabine no centro.
+  // Medidas em raios do anel; o eixo da nave é o z.
+  float distanciaAteNave(vec3 ponto) {
+    float raio = length(ponto.xy);
+    float angulo = atan(ponto.y, ponto.x);
+    float numero = floor(angulo / SETOR + 0.5);
+    float anguloNoSetor = angulo - numero * SETOR;
+    vec3 noModulo = vec3(raio * cos(anguloNoSetor) - 1.0, raio * sin(anguloNoSetor), ponto.z);
+
+    // Um módulo a cada três é o do motor, mais alto que os outros
+    float temMotor = 1.0 - step(0.5, mod(numero + 12.0, 3.0));
+    float modulos = distanciaAteCaixa(noModulo, vec3(0.13 + 0.05 * temMotor, 0.17, 0.17 + 0.07 * temMotor));
+    float aro = length(vec2(raio - 1.0, ponto.z)) - 0.055;
+
+    float corredor = distanciaAteCaixa(ponto, vec3(1.0, 0.04, 0.04));
+    float cabine = distanciaAteCaixa(ponto, vec3(0.27, 0.12, 0.15));
+    float modulosDePouso = distanciaAteCaixa(vec3(ponto.x, abs(ponto.y) - 0.22, ponto.z - 0.05), vec3(0.1, 0.13, 0.07));
+
+    return min(min(modulos, aro), min(corredor, min(cabine, modulosDePouso)));
+  }
+
+  vec3 paraOEixoDaNave(vec3 ponto) {
+    ponto.yz = rotacao(uInclinacaoDaNave.y) * ponto.yz;
+    ponto.xz = rotacao(uInclinacaoDaNave.x) * ponto.xz;
+    ponto.xy = rotacao(uTempo * GIRO_DA_NAVE) * ponto.xy;
+    return ponto;
+  }
+
+  vec3 superficieDaNave(vec3 ponto) {
+    vec2 passo = vec2(0.01, -0.01);
+    return normalize(
+      passo.xyy * distanciaAteNave(paraOEixoDaNave(ponto + passo.xyy)) +
+      passo.yyx * distanciaAteNave(paraOEixoDaNave(ponto + passo.yyx)) +
+      passo.yxy * distanciaAteNave(paraOEixoDaNave(ponto + passo.yxy)) +
+      passo.xxx * distanciaAteNave(paraOEixoDaNave(ponto + passo.xxx))
+    );
+  }
+
+  // x: luz da nave; y: quanto ela tapa o que está atrás
+  vec2 nave(vec2 afastamento) {
+    vec2 noAnel = afastamento / RAIO_DA_NAVE;
+    if (uForcaDoCursor < 0.01 || length(noAnel) > 1.6) return vec2(0.0);
+
+    // Anda em linha reta da frente para o fundo até encostar na nave
+    vec3 ponto = vec3(noAnel, 1.4);
+    float maisPerto = 1.0;
+    for (int passo = 0; passo < 36; passo++) {
+      float distancia = distanciaAteNave(paraOEixoDaNave(ponto));
+      maisPerto = min(maisPerto, distancia);
+      if (distancia < 0.012 || ponto.z < -1.4) break;
+      ponto.z -= distancia * 0.85;
+    }
+
+    // Um contorno vazio separa a nave do disco do buraco negro
+    float silhueta = 1.0 - smoothstep(0.1, 0.2, maisPerto);
+    float luz = 0.0;
+    if (maisPerto < 0.02) {
+      vec3 superficie = superficieDaNave(ponto);
+      vec2 ladoDoBuracoNegro = normalize(uBuracoNegro - uCursor + 0.01);
+      float deFrente = smoothstep(0.35, 0.8, superficie.z);
+      float iluminada = max(dot(superficie.xy, ladoDoBuracoNegro), 0.0);
+      luz = 0.08 + 0.9 * deFrente + 0.6 * iluminada;
+    }
+    return vec2(luz, silhueta) * uForcaDoCursor;
+  }
+
+  // Brilho dos quatro motores, do lado de fora do anel
+  float motores(vec2 afastamento) {
+    if (uForcaDoCursor < 0.01 || length(afastamento) > RAIO_DA_NAVE * 2.4) return 0.0;
+    float brilho = 0.0;
+    for (int numero = 0; numero < 4; numero++) {
+      float angulo = float(numero) * SETOR * 3.0;
+      // O caminho inverso de paraOEixoDaNave
+      vec3 motor = vec3(cos(angulo), sin(angulo), 0.0) * 1.2;
+      motor.xy = rotacao(-uTempo * GIRO_DA_NAVE) * motor.xy;
+      motor.xz = rotacao(-uInclinacaoDaNave.x) * motor.xz;
+      motor.yz = rotacao(-uInclinacaoDaNave.y) * motor.yz;
+      float distancia = length(afastamento - motor.xy * RAIO_DA_NAVE);
+      brilho += exp(-distancia / 2.2) * 1.2 + exp(-distancia / 8.0) * 0.16;
+    }
+    return brilho * uForcaDoCursor;
   }
 
   // xy: deslocamento da imagem; z: luz da crista
@@ -188,23 +275,27 @@ export const SHADER_DO_GRAO = `
   void main() {
     vec2 pixel = floor(gl_FragCoord.xy);
     vec2 afastamentoDoCursor = pixel - uCursor;
-    float distanciaDoCursor = length(afastamentoDoCursor);
 
-    vec2 desvio = desvioDoCursor(afastamentoDoCursor);
-    float luzExtra = anelDoCursor(distanciaDoCursor);
+    vec2 desvio = vec2(0.0);
+    float luzExtra = 0.0;
     for (int indice = 0; indice < ${MAXIMO_DE_ONDAS}; indice++) {
       vec3 efeito = efeitoDaOnda(uOndas[indice], pixel);
       desvio += efeito.xy;
       luzExtra += efeito.z;
     }
 
-    float sombraDoCursor = mix(1.0, smoothstep(14.0, 26.0, distanciaDoCursor), uForcaDoCursor);
-    float luz = texture2D(uCena, (pixel + 0.5 + desvio) / uResolucao).r * sombraDoCursor;
+    vec2 naveNoPixel = nave(afastamentoDoCursor);
+    float luz = texture2D(uCena, (pixel + 0.5 + desvio) / uResolucao).r * (1.0 - naveNoPixel.y);
+    float luzDaNave = naveNoPixel.x + motores(afastamentoDoCursor);
 
     // Atrás do texto o desenho fica mais ralo e apagado, para a leitura não sofrer
     float distanciaDaColuna = abs(gl_FragCoord.x - uColuna.x) - uColuna.y;
     float foraDaColuna = smoothstep(-20.0, 130.0, distanciaDaColuna);
     float densidade = (pow(luz, 1.35) * 0.95 + luzExtra + 0.0025) * mix(0.2, 1.0, foraDaColuna);
+
+    // A nave é pequena: continua nítida até encostar na coluna
+    float naveForaDaColuna = smoothstep(-24.0, 0.0, distanciaDaColuna);
+    densidade += luzDaNave * mix(0.15, 1.0, naveForaDaColuna);
     float pontoAceso = step(hash(pixel), densidade);
 
     // Troca de tema: a nova cor avança por manchas de ruído, com uma borda de grão
@@ -222,7 +313,8 @@ export const SHADER_DO_GRAO = `
     vec3 corDeFundo = mix(vec3(0.039), vec3(0.965), tema);
     vec3 corAtrasDoTexto = mix(vec3(0.24), vec3(0.80), tema);
     vec3 corDoDesenho = mix(vec3(0.80), vec3(0.16), tema);
-    vec3 corDoPonto = mix(corAtrasDoTexto, corDoDesenho, foraDaColuna);
+    float destaque = max(foraDaColuna, naveForaDaColuna * min(luzDaNave, 1.0));
+    vec3 corDoPonto = mix(corAtrasDoTexto, corDoDesenho, destaque);
 
     gl_FragColor = vec4(mix(corDeFundo, corDoPonto, pontoAceso), 1.0);
   }
