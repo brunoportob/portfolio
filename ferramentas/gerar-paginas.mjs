@@ -63,11 +63,10 @@ const cabecalho = comLinksParaOInicio(
   trocar(extrair(inicio, /<header[\s\S]*?<\/header>/, "o cabeçalho"), /\s*<label class="search">[\s\S]*?<\/label>/, "", "a pesquisa")
 );
 const rodape = comLinksParaOInicio(extrair(inicio, /<footer[\s\S]*?<\/footer>/, "o rodapé"));
-const botaoDeContato = extrair(inicio, /<a class="cta"[\s\S]*?<\/a>/, "o botão de contato");
 
 function pagina(projeto, outros) {
   const { slug, nome, data, descricao, tags, site } = projeto;
-  const linkDoSite = site ? `\n        <a href="${site}" target="_blank" rel="noopener"><span>Acessar o site</span><span aria-hidden="true">↗</span></a>` : "";
+  const linkDoSite = site ? `\n      <div class="links">\n        <a href="${site}" target="_blank" rel="noopener"><span>Acessar o site</span><span aria-hidden="true">↗</span></a>\n      </div>` : "";
 
   return `${cabecaDaPagina(projeto)}
 <body>
@@ -85,10 +84,7 @@ function pagina(projeto, outros) {
       ${data}
       <h1>${nome}</h1>
       <p class="bio">${descricao}</p>
-      <div class="tags">${marcarTags(tags)}</div>
-      <div class="links">
-        ${botaoDeContato}${linkDoSite}
-      </div>
+      <div class="tags">${marcarTags(tags)}</div>${linkDoSite}
     </section>
 
     <!-- Reações e comentários (scripts/comentarios.js) -->

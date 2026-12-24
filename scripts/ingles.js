@@ -12,7 +12,7 @@ export const INGLES = new Map([
   ],
   ["Projetos", "Projects"],
   ["Contato", "Contact"],
-  ["Pesquisar projeto…", "Search projects…"],
+  ["Pesquisar…", "Search…"],
   ["Pesquisar projeto", "Search projects"],
   ["Idioma", "Language"],
   ["Alternar tema claro e escuro", "Toggle light and dark theme"],
