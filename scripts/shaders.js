@@ -5,6 +5,11 @@
 export const RAIO_DA_NAVE = 52; // px
 export const MAXIMO_DE_ONDAS = 4;
 
+// Unidade de distância: 1 = raio do horizonte de eventos
+export const DISTANCIA_DA_CAMERA = 30;
+export const DISTANCIA_FOCAL = 2.3;
+export const GIRO_DO_GAS = 2.6; // radianos por segundo do disco, no raio 1; cai com o raio^1,5 (Kepler)
+
 export const SHADER_DE_VERTICE = `
   attribute vec2 aPosicao;
   void main() { gl_Position = vec4(aPosicao, 0.0, 1.0); }
@@ -29,7 +34,6 @@ const FUNCOES_DE_RUIDO = `
   }
 `;
 
-// Unidade de distância: 1 = raio do horizonte de eventos
 export const SHADER_DA_CENA = `
   precision highp float;
 
@@ -40,8 +44,8 @@ export const SHADER_DA_CENA = `
   uniform float uGiro;        // radianos: o quanto o disco aparece tombado na tela
 
   const int   MAXIMO_DE_PASSOS = 110;
-  const float DISTANCIA_DA_CAMERA = 30.0;
-  const float DISTANCIA_FOCAL = 2.3;
+  const float DISTANCIA_DA_CAMERA = ${DISTANCIA_DA_CAMERA.toFixed(1)};
+  const float DISTANCIA_FOCAL = ${DISTANCIA_FOCAL.toFixed(1)};
   const float INICIO_DA_CURVATURA = 15.0;
   const float DISCO_INTERNO = 2.7;
   const float DISCO_EXTERNO = 12.5;
@@ -55,13 +59,15 @@ export const SHADER_DA_CENA = `
     float faixas = ruido(vec2(raio * 7.0, 3.0) + volta * 1.3);
     float nuvens = ruido(volta * raio * 1.6 + 20.0);
     float detalhe = ruido(vec2(raio * 16.0, 40.0) + volta * 4.0);
-    return faixas * 0.5 + nuvens * 0.3 + detalhe * 0.2;
+    // Nós mais quentes, que a diferença de velocidade estica em arcos: mostram o giro
+    float nos = smoothstep(0.5, 0.8, ruido(volta * raio * 0.9 + 70.0));
+    return faixas * 0.42 + nuvens * 0.3 + detalhe * 0.18 + nos * 0.3;
   }
 
   // O gás de dentro gira mais rápido. Duas camadas defasadas se revezam para as
   // faixas não se enrolarem sem fim.
   float gasEmMovimento(float raio, float angulo) {
-    float velocidade = 2.6 / pow(raio, 1.5);
+    float velocidade = ${GIRO_DO_GAS.toFixed(1)} / pow(raio, 1.5);
     float faseA = fract(uTempo / PERIODO_DO_FLUXO);
     float faseB = fract(faseA + 0.5);
     float gasA = gas(raio, angulo + velocidade * faseA * PERIODO_DO_FLUXO);
@@ -79,7 +85,7 @@ export const SHADER_DA_CENA = `
     vec3 sentido = vec3(-ponto.z, 0.0, ponto.x) / raio;
     float doppler = pow(1.0 + 0.5 * dot(sentido, direcao) , 2.5);
 
-    float textura = smoothstep(0.22, 0.75, gasEmMovimento(raio, atan(ponto.z, ponto.x)));
+    float textura = smoothstep(0.36, 0.86, gasEmMovimento(raio, atan(ponto.z, ponto.x)));
     return bordas * doppler * textura * 3.2 * pow(DISCO_INTERNO / raio, 0.9);
   }
 
@@ -144,7 +150,7 @@ export const SHADER_DO_GRAO = `
   uniform float uEscalaDaNave;
   uniform vec3  uEsticamento;    // xy: direção; z: quanto (1 = forma normal)
   uniform float uGiroDaNave;     // radianos
-  uniform vec3  uDesgaste;       // xy: lado que se desmancha primeiro; z: 0 inteira, 1 desmanchada
+  uniform vec3  uDesgaste;       // xy: direção do buraco negro, no eixo da nave; z: 0 inteira, 1 desmanchada
   uniform vec2  uInclinacaoDaNave; // radianos
   uniform vec2  uBuracoNegro;    // px: de onde vem a luz da nave
   uniform vec3  uOndas[${MAXIMO_DE_ONDAS}]; // x, y em px e idade em segundos (negativa = sem onda)
@@ -234,11 +240,16 @@ export const SHADER_DO_GRAO = `
     return (direcao * aoLongo + lateral * atravessado) / uEscalaDaNave;
   }
 
+  // A maré estica a nave na direção do buraco negro: as duas pontas se rompem primeiro
+  float resistencia(vec2 noEixo) {
+    return 0.5 - 0.56 * abs(dot(noEixo, uDesgaste.xy)) + 0.28 * length(uDesgaste.xy);
+  }
+
   // 1 onde a nave ainda está inteira. A mesma conta está em graos.js, que solta os
   // grãos no momento em que eles somem daqui.
   float aindaInteira(vec2 noEixo, vec2 pixelDaNave) {
     float variacao = 1.0 - 0.7 * length(uDesgaste.xy);
-    float momento = 0.5 - 0.35 * dot(noEixo, uDesgaste.xy) + variacao * (hash(floor(pixelDaNave)) - 0.5);
+    float momento = resistencia(noEixo) + variacao * (hash(floor(pixelDaNave)) - 0.5);
     return uDesgaste.z <= 0.0 ? 1.0 : step(uDesgaste.z, momento);
   }
 
@@ -259,8 +270,7 @@ export const SHADER_DO_GRAO = `
 
     // Um contorno vazio separa a nave do disco do buraco negro
     // e some junto com a parte que já se despedaçou
-    float resistencia = 0.5 - 0.35 * dot(paraOEixoDaNave(vec3(noAnel, 0.0)).xy, uDesgaste.xy);
-    float contorno = smoothstep(-0.1, 0.2, resistencia - uDesgaste.z);
+    float contorno = smoothstep(-0.1, 0.2, resistencia(paraOEixoDaNave(vec3(noAnel, 0.0)).xy) - uDesgaste.z);
     float silhueta = (1.0 - smoothstep(0.1, 0.2, maisPerto)) * contorno;
     float luz = 0.0;
     if (maisPerto < 0.02) {
@@ -353,17 +363,20 @@ export const SHADER_DO_GRAO = `
 export const SHADERS_DOS_SOLTOS = {
   vertice: `
     attribute vec2 aPosicao; // px, com o y para baixo
-    attribute float aTamanho;
+    attribute vec2 aTamanhoELuz;
     uniform vec2 uResolucao;
+    varying float vLuz;
 
     void main() {
       vec2 naTela = (floor(aPosicao) + 0.5) / uResolucao * 2.0 - 1.0;
       gl_Position = vec4(naTela.x, -naTela.y, 0.0, 1.0);
-      gl_PointSize = aTamanho;
+      gl_PointSize = aTamanhoELuz.x;
+      vLuz = aTamanhoELuz.y;
     }
   `,
   fragmento: `
     precision highp float;
+    varying float vLuz;    // 0 apagado, 1 aceso
     uniform float uTema;   // 0 escuro, 1 claro
     uniform vec2  uColuna; // px: centro e metade da largura da coluna de texto
 
@@ -372,7 +385,8 @@ export const SHADERS_DOS_SOLTOS = {
       float foraDaColuna = smoothstep(-20.0, 60.0, abs(gl_FragCoord.x - uColuna.x) - uColuna.y);
       float escuro = mix(0.24, 1.0, foraDaColuna);
       float claro = mix(0.80, 0.0, foraDaColuna);
-      gl_FragColor = vec4(vec3(mix(escuro, claro, uTema)), 1.0);
+      float corDeFundo = mix(0.039, 0.965, uTema);
+      gl_FragColor = vec4(vec3(mix(corDeFundo, mix(escuro, claro, uTema), vLuz)), 1.0);
     }
   `,
 };

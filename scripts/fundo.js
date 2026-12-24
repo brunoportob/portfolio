@@ -2,14 +2,15 @@
 // cliques e à rolagem, com uma nave em anel que segue o mouse. Na troca de tema, a
 // nova cor se espalha pela tela num "dissolver" granulado.
 
-import { criarMovimentoDoBuracoNegro } from "./buracoNegro.js";
 import { criarInteracao } from "./interacao.js";
 import { criarNave } from "./nave.js";
+import { RAPIDEZ_DO_DISCO } from "./orbita.js";
 import { SHADER_DA_CENA, SHADER_DE_VERTICE, SHADER_DO_GRAO, SHADERS_DOS_SOLTOS } from "./shaders.js";
 
 const TEMA_ESCURO = 0;
 const TEMA_CLARO = 1;
 const MS_POR_SEGUNDO = 1000;
+const TEMPO_INICIAL_DO_DISCO = 20; // segundos: posição do gás no começo e quando não há animação
 const INTERVALO_MAXIMO_S = 0.1; // evita saltos ao voltar para a aba
 
 // Posição da câmera, em radianos
@@ -50,7 +51,7 @@ function criarPrograma(gl, shaderDeFragmento, shaderDeVertice = SHADER_DE_VERTIC
   gl.attachShader(programa, compilarShader(gl, gl.VERTEX_SHADER, shaderDeVertice));
   gl.attachShader(programa, compilarShader(gl, gl.FRAGMENT_SHADER, shaderDeFragmento));
   gl.bindAttribLocation(programa, 0, "aPosicao");
-  gl.bindAttribLocation(programa, 1, "aTamanho");
+  gl.bindAttribLocation(programa, 1, "aTamanhoELuz");
   gl.linkProgram(programa);
   if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) {
     throw new Error(`Programa WebGL não ligou: ${gl.getProgramInfoLog(programa)}`);
@@ -129,9 +130,8 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
   const verticesDosSoltos = gl.createBuffer();
   const telaDaCena = criarTelaDaCena(gl);
   const interacao = criarInteracao();
-  const nave = criarNave({ aoAtravessar: interacao.soltarOnda });
+  const nave = criarNave({ aoReaparecer: interacao.soltarOnda });
 
-  const { movimento, atualizar: moverBuracoNegro } = criarMovimentoDoBuracoNegro();
 
   const troca = {
     origem: valorDoTema(temaInicial),
@@ -140,6 +140,7 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     duracao: 1,
     emAndamento: false,
   };
+  let tempoDoDisco = TEMPO_INICIAL_DO_DISCO;
   const medicao = { quadros: 0, segundos: 0 };
   let reducao = REDUCAO_DA_CENA.inicial;
   let tamanhoDaCena;
@@ -184,45 +185,44 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     return suavizar(progresso);
   }
 
-  // O buraco negro se desloca um pouco no sentido contrário ao do mouse, além do movimento próprio
-  function posicaoDoBuracoNegro() {
+  // O buraco negro se desloca um pouco no sentido contrário ao do mouse
+  function verBuracoNegro() {
     return {
-      x: enquadramento.x - interacao.camera.horizontal * DESLOCAMENTO_COM_O_MOUSE + movimento.deslocamento.x,
-      y: enquadramento.y - interacao.camera.vertical * DESLOCAMENTO_COM_O_MOUSE + movimento.deslocamento.y,
+      x: enquadramento.x - interacao.camera.horizontal * DESLOCAMENTO_COM_O_MOUSE,
+      y: enquadramento.y - interacao.camera.vertical * DESLOCAMENTO_COM_O_MOUSE,
       tamanho: enquadramento.escala,
       aoLadoDoTexto: enquadramento.aoLadoDoTexto,
+      ...posicionarCamera(interacao.camera),
     };
   }
 
-  function moverNaveEBuracoNegro(segundos) {
+  function moverNave(segundos) {
     nave.atualizar(segundos, {
       mouse: interacao.mouse,
-      buracoNegro: posicaoDoBuracoNegro(),
+      buracoNegro: verBuracoNegro(),
       saida: { x: coluna.inicio / 2, y: innerHeight / 2 },
     });
-    moverBuracoNegro(segundos, nave.estado, posicaoDoBuracoNegro());
   }
 
   function desenharCena() {
     const { programa, uniforms } = cena;
-    const { inclinacao, giro } = posicionarCamera(interacao.camera);
-    const { x, y } = posicaoDoBuracoNegro();
+    const { x, y, tamanho, inclinacao, giro } = verBuracoNegro();
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, telaDaCena);
     gl.viewport(0, 0, tamanhoDaCena.largura, tamanhoDaCena.altura);
     gl.useProgram(programa);
     gl.uniform2f(uniforms.uCentro, x / reducao, (innerHeight - y) / reducao);
-    gl.uniform1f(uniforms.uEscala, (enquadramento.escala * movimento.ampliacao) / reducao);
-    gl.uniform1f(uniforms.uTempo, movimento.tempoDoDisco);
-    gl.uniform1f(uniforms.uInclinacao, inclinacao + movimento.inclinacao);
-    gl.uniform1f(uniforms.uGiro, giro + movimento.giro);
+    gl.uniform1f(uniforms.uEscala, tamanho / reducao);
+    gl.uniform1f(uniforms.uTempo, tempoDoDisco);
+    gl.uniform1f(uniforms.uInclinacao, inclinacao);
+    gl.uniform1f(uniforms.uGiro, giro);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   function desenharGrao(agora) {
     const { programa, uniforms } = grao;
     const { x, y, presenca, escala, giro, esticamento, desgaste } = nave.estado;
-    const buracoNegro = posicaoDoBuracoNegro();
+    const buracoNegro = verBuracoNegro();
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -248,18 +248,18 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     const vertices = nave.graosSoltos();
     if (vertices.length === 0) return;
 
-    // Cada grão: x, y e tamanho
-    const bytesPorGrao = 3 * Float32Array.BYTES_PER_ELEMENT;
+    // Cada grão: x, y, tamanho e luz
+    const bytesPorGrao = 4 * Float32Array.BYTES_PER_ELEMENT;
     gl.bindBuffer(gl.ARRAY_BUFFER, verticesDosSoltos);
     gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, bytesPorGrao, 0);
-    gl.vertexAttribPointer(1, 1, gl.FLOAT, false, bytesPorGrao, 2 * Float32Array.BYTES_PER_ELEMENT);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, bytesPorGrao, 2 * Float32Array.BYTES_PER_ELEMENT);
     gl.enableVertexAttribArray(1);
     gl.useProgram(soltos.programa);
     gl.uniform2f(soltos.uniforms.uResolucao, canvas.width, canvas.height);
     gl.uniform1f(soltos.uniforms.uTema, troca.destino);
     gl.uniform2f(soltos.uniforms.uColuna, coluna.centro, coluna.metade);
-    gl.drawArrays(gl.POINTS, 0, vertices.length / 3);
+    gl.drawArrays(gl.POINTS, 0, vertices.length / 4);
     gl.disableVertexAttribArray(1);
   }
 
@@ -274,7 +274,8 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     const segundos = Math.min(Math.max(agora - quadroAnterior, 0) / MS_POR_SEGUNDO, INTERVALO_MAXIMO_S);
     quadroAnterior = agora;
     interacao.atualizar(segundos);
-    moverNaveEBuracoNegro(segundos);
+    tempoDoDisco += segundos * RAPIDEZ_DO_DISCO;
+    moverNave(segundos);
     reduzirCenaSeEstiverLento(segundos);
     desenhar(agora);
     requestAnimationFrame(animar);
