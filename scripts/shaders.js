@@ -1,6 +1,7 @@
 // O fundo é desenhado em duas passadas:
 // 1. CENA: o buraco negro em tons de cinza, em baixa resolução (é a parte cara).
-// 2. GRAO: a cena vira pontos na resolução da tela, com o cursor, as ondas e a troca de tema.
+// 2. GRAO: a cena vira pontos na resolução da tela, com o planeta, o cursor, as ondas e a
+//    troca de tema.
 
 export const MAXIMO_DE_ONDAS = 4;
 
@@ -138,6 +139,8 @@ export const SHADER_DO_GRAO = `
   uniform sampler2D uCena;
   uniform vec2  uResolucao;
   uniform vec2  uColuna;         // px: centro e metade da largura da coluna de texto
+  uniform vec3  uPlaneta;        // px: centro e raio (raio 0 = sem planeta)
+  uniform float uTempo;          // segundos
   uniform vec2  uCursor;         // px
   uniform float uForcaDoCursor;  // 0 sem cursor, 1 com cursor
   uniform vec3  uOndas[${MAXIMO_DE_ONDAS}]; // x, y em px e idade em segundos (negativa = sem onda)
@@ -148,6 +151,11 @@ export const SHADER_DO_GRAO = `
   const float RAIO_DA_LENTE = 46.0;
   const float VELOCIDADE_DA_ONDA = 620.0;
   const float LARGURA_DA_ONDA = 46.0;
+
+  const float PI = 3.14159265;
+  const float RAIO_DA_ORBITA = 1.7;    // em raios do planeta, como as medidas abaixo
+  const float ACHATAMENTO_DA_ORBITA = 0.26;
+  const float RAIO_DO_MOSTRADOR = 2.2;
 
   ${FUNCOES_DE_RUIDO}
 
@@ -161,6 +169,84 @@ export const SHADER_DO_GRAO = `
       amplitude *= 0.5;
     }
     return soma;
+  }
+
+  vec2 girar(vec2 ponto, float angulo) {
+    float cosseno = cos(angulo);
+    float seno = sin(angulo);
+    return vec2(cosseno * ponto.x - seno * ponto.y, seno * ponto.x + cosseno * ponto.y);
+  }
+
+  // 1 em cima da linha, 0 longe dela
+  float linha(float distancia, float espessura) {
+    return smoothstep(espessura, espessura * 0.35, abs(distancia));
+  }
+
+  float distanciaDaGrade(float valor, float espaco) {
+    return (fract(valor / espaco + 0.5) - 0.5) * espaco;
+  }
+
+  // Globo em linhas de latitude e longitude, iluminado pelo lado do buraco negro
+  float globo(vec2 ponto, float pixelDoPlaneta) {
+    float distancia = length(ponto);
+    if (distancia > 1.0) return 0.0;
+
+    vec3 normal = vec3(ponto, sqrt(1.0 - distancia * distancia));
+    float luz = 0.22 + 0.78 * max(dot(normal, normalize(vec3(0.8, 0.35, 0.45))), 0.0);
+
+    vec3 superficie = normal;
+    superficie.xy = girar(superficie.xy, -0.35);
+    superficie.yz = girar(superficie.yz, 0.4);
+    float latitude = asin(clamp(superficie.y, -1.0, 1.0));
+    float longitude = atan(superficie.x, superficie.z) + uTempo * 0.12;
+
+    float espessura = pixelDoPlaneta * 1.3;
+    float paralelos = linha(distanciaDaGrade(latitude, PI / 9.0), espessura);
+    float meridianos = linha(distanciaDaGrade(longitude, PI / 9.0) * cos(latitude), espessura);
+    float contorno = pow(1.0 - normal.z, 4.0) * 0.5;
+    return max(max(paralelos, meridianos) * 0.5, contorno) * luz;
+  }
+
+  // Órbita inclinada, com um satélite que deixa um rastro
+  float orbita(vec2 ponto, float pixelDoPlaneta) {
+    vec2 noPlano = girar(ponto, -0.3);
+    bool atrasDoGlobo = noPlano.y > 0.0 && length(ponto) < 1.0;
+    if (atrasDoGlobo) return 0.0;
+
+    float inclinado = noPlano.y / ACHATAMENTO_DA_ORBITA;
+    float raio = length(vec2(noPlano.x, inclinado));
+    float variacao = length(vec2(noPlano.x, inclinado / ACHATAMENTO_DA_ORBITA)) / max(raio, 0.001);
+    float trilho = linha((raio - RAIO_DA_ORBITA) / variacao, pixelDoPlaneta * 1.3);
+
+    float anguloDoSatelite = uTempo * 0.35;
+    float atraso = fract((anguloDoSatelite - atan(inclinado, noPlano.x)) / (2.0 * PI));
+    float rastro = exp(-atraso * 7.0);
+
+    vec2 satelite = RAIO_DA_ORBITA * vec2(cos(anguloDoSatelite), sin(anguloDoSatelite) * ACHATAMENTO_DA_ORBITA);
+    float corpo = smoothstep(pixelDoPlaneta * 4.0, pixelDoPlaneta * 2.0, length(noPlano - satelite));
+    return max(trilho * (0.14 + 0.6 * rastro), corpo);
+  }
+
+  // Dois arcos de risquinhos em volta, como o mostrador de um instrumento
+  float mostrador(vec2 ponto, float pixelDoPlaneta) {
+    float distancia = length(ponto);
+    float angulo = atan(ponto.y, ponto.x) - uTempo * 0.05;
+    float trechoVisivel = smoothstep(0.55, 0.75, cos(angulo * 2.0));
+    float risco = linha(distanciaDaGrade(angulo, PI / 60.0) * distancia, pixelDoPlaneta * 1.2);
+    float faixa = linha(distancia - RAIO_DO_MOSTRADOR, pixelDoPlaneta * 6.0);
+    return risco * faixa * trechoVisivel * 0.3;
+  }
+
+  float luzDoPlaneta(vec2 pixel) {
+    if (uPlaneta.z <= 0.0) return 0.0;
+    vec2 ponto = (pixel - uPlaneta.xy) / uPlaneta.z;
+    if (length(ponto) > RAIO_DO_MOSTRADOR + 0.2) return 0.0;
+
+    float pixelDoPlaneta = 1.0 / uPlaneta.z;
+    return max(
+      max(globo(ponto, pixelDoPlaneta), orbita(ponto, pixelDoPlaneta)),
+      mostrador(ponto, pixelDoPlaneta)
+    );
   }
 
   // O cursor é um pequeno buraco negro: curva a imagem e tem um anel de luz
@@ -200,6 +286,7 @@ export const SHADER_DO_GRAO = `
 
     float sombraDoCursor = mix(1.0, smoothstep(14.0, 26.0, distanciaDoCursor), uForcaDoCursor);
     float luz = texture2D(uCena, (pixel + 0.5 + desvio) / uResolucao).r * sombraDoCursor;
+    luzExtra += luzDoPlaneta(pixel + desvio) * sombraDoCursor;
 
     // Atrás do texto o desenho fica mais ralo e apagado, para a leitura não sofrer
     float distanciaDaColuna = abs(gl_FragCoord.x - uColuna.x) - uColuna.y;
