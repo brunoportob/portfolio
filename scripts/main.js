@@ -1,3 +1,4 @@
+import { iniciarBarra } from "./barra.js";
 import { iniciarComentarios } from "./comentarios.js";
 import { iniciarFundo } from "./fundo.js";
 import { iniciarIdioma } from "./idioma.js";
@@ -81,6 +82,7 @@ function irParaASecaoDoEndereco() {
 
 preencherAnoDoRodape();
 prepararCascataDoTexto();
+iniciarBarra({ animada: !prefereMenosMovimento });
 if (document.getElementById("projetos")) iniciarProjetos();
 iniciarIdioma(); // depois dos projetos, para traduzir também os destaques
 iniciarComentarios();

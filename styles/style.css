@@ -9,8 +9,6 @@
   --hover: rgba(0, 0, 0, .04);
   --surface: rgba(246, 246, 246, .82);
   --footer: #ececec;
-  --barra: url("/images/barra-claro.svg");
-  --trilho: url("/images/trilho-claro.svg");
 }
 
 [data-theme="dark"] {
@@ -21,8 +19,6 @@
   --hover: rgba(255, 255, 255, .05);
   --surface: rgba(10, 10, 10, .78);
   --footer: #141414;
-  --barra: url("/images/barra-escuro.svg");
-  --trilho: url("/images/trilho-escuro.svg");
 }
 
 :root {
@@ -49,17 +45,39 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Barra de rolagem: um buraco negro com jatos de grãos, sobre um trilho de estrelas */
-::-webkit-scrollbar { width: 18px; }
-::-webkit-scrollbar-track { background: var(--bg) var(--trilho); }
-::-webkit-scrollbar-thumb { min-height: 96px; background: var(--barra); }
-::-webkit-scrollbar-thumb:is(:hover, :active) {
-  background: var(--barra), linear-gradient(var(--text), var(--text)) center / 8px 100% no-repeat; /* o jato acende */
+/* Barra de rolagem: a nativa só acompanha o tema; em telas grandes, scripts/barra.js a substitui */
+html { scrollbar-width: thin; scrollbar-color: var(--muted) var(--bg); }
+html.com-barra { scrollbar-width: none; }
+html.com-barra::-webkit-scrollbar { display: none; }
+.barra {
+  display: none;
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 11;
+  width: 52px;
+  touch-action: none;
+  cursor: grab;
 }
-/* O Firefox só aceita trocar as cores */
-@supports not selector(::-webkit-scrollbar) {
-  html { scrollbar-width: thin; scrollbar-color: var(--muted) var(--bg); }
+.com-barra .barra { display: block; }
+.barra.arrastando { cursor: grabbing; }
+/* Linha: apagada no percurso inteiro e acesa até onde a página já foi lida */
+.barra::before,
+.barra::after { content: ""; position: absolute; left: 50%; top: 64px; width: 1px; }
+.barra::before { bottom: 12px; background: var(--muted); opacity: .35; }
+.barra::after { height: calc(var(--posicao) - 64px + 26px); background: var(--text); }
+.barra-marcador {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 52px;
+  height: 52px;
+  /* halo da cor do fundo, para o marcador não se misturar à cena */
+  background: radial-gradient(closest-side, var(--bg) 60%, transparent);
+  translate: 0 var(--posicao); /* e não transform, que a escala abaixo multiplicaria */
 }
+.barra:hover .barra-marcador,
+.barra.arrastando .barra-marcador { scale: 1.2; }
 
 /* Fundo animado */
 #fundo {
