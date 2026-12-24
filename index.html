@@ -10,12 +10,15 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="/images/bruno-icon.png" type="image/png">
 
-  <!-- Aplica o tema antes de desenhar a página, para não piscar -->
+  <!-- Aplica o tema e o idioma antes de desenhar a página, para não piscar -->
   <script>
     (function () {
       var salvo = localStorage.getItem("tema");
       var escuro = salvo ? salvo === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
       document.documentElement.dataset.theme = escuro ? "dark" : "light";
+
+      var idioma = new URLSearchParams(location.search).get("lang") || localStorage.getItem("idioma");
+      if (idioma === "en") document.documentElement.lang = "en";
     })();
   </script>
 
@@ -37,12 +40,21 @@
         <a href="#projetos">Projetos</a>
         <a href="#stack">Stack</a>
         <a href="#contato">Contato</a>
-        <!-- Ícones: Lucide (lucide.dev) -->
-        <button class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">
-          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        </button>
       </nav>
+      <!-- Ícones: Lucide (lucide.dev) -->
+      <label class="search">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="pesquisa" type="search" placeholder="Pesquisar projeto…" aria-label="Pesquisar projeto" autocomplete="off">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <div class="lang-toggle" role="group" aria-label="Idioma">
+        <button type="button" lang="pt-br" aria-label="Português" aria-pressed="true">PT</button>
+        <button type="button" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <button class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
     </div>
   </header>
 
@@ -82,11 +94,6 @@
       <div class="section-head">
         <h2>Todos os projetos</h2>
         <div class="project-tools" hidden>
-          <label class="search">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="pesquisa" type="search" placeholder="Pesquisar" aria-label="Pesquisar projeto" autocomplete="off">
-            <kbd aria-hidden="true">/</kbd>
-          </label>
           <div class="view-toggle" role="group" aria-label="Visualização">
             <button type="button" data-view="lista"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Lista</button>
             <button type="button" data-view="grade"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Grade</button>

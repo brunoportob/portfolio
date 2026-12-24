@@ -1,4 +1,5 @@
 import { iniciarFundo } from "./fundo.js";
+import { iniciarIdioma } from "./idioma.js";
 import { iniciarProjetos } from "./projetos.js";
 
 const CHAVE_DO_TEMA = "tema"; // a mesma usada pelo script inline no <head>
@@ -72,4 +73,5 @@ function aoClicarNoBotaoDeTema() {
 preencherAnoDoRodape();
 prepararCascataDoTexto();
 iniciarProjetos();
+iniciarIdioma(); // depois dos projetos, para traduzir também os destaques
 document.querySelector(".theme-toggle").addEventListener("click", aoClicarNoBotaoDeTema);
