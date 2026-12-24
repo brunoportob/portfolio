@@ -129,9 +129,15 @@ ul { list-style: none; }
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-.nav-inner { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+  max-width: 1080px; /* mais largo que o conteúdo, para os itens respirarem */
+  min-height: 56px;
+}
 .brand { flex: none; font-weight: 600; }
-.nav-links { display: flex; align-items: center; gap: 16px; margin: 0 auto 0 8px; font-size: 14px; }
+.nav-links { display: flex; align-items: center; gap: 20px; margin: 0 auto 0 8px; font-size: 14px; }
 .nav-links a { color: var(--muted); transition: color .15s; }
 .nav-links a:hover { color: var(--text); }
 
@@ -396,7 +402,7 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 }
 
 /* Cabeçalho em duas linhas, quando não cabe tudo em uma */
-@media (max-width: 819.98px) {
+@media (max-width: 939.98px) {
   html { scroll-padding-top: 116px; }
   .nav-inner { flex-wrap: wrap; padding-block: 10px; }
   /* Pesquisa e contato vão para uma segunda linha, embaixo do menu */
@@ -419,7 +425,8 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
   .intro { padding: 56px 0 40px; }
   .intro h1 { font-size: 30px; }
   .brand { display: none; } /* o nome já abre a página, logo abaixo */
-  .nav-links { margin-left: 0; }
+  .nav-inner { column-gap: 12px; }
+  .nav-links { gap: 16px; margin-left: 0; }
   [data-view="grade"] .year-list { grid-template-columns: 1fr; }
   .search input { font-size: 16px; } /* menor que isso, o iPhone dá zoom ao tocar */
   .search kbd,
