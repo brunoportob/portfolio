@@ -82,7 +82,7 @@ function irParaASecaoDoEndereco() {
 
 preencherAnoDoRodape();
 prepararCascataDoTexto();
-iniciarBarra({ animada: !prefereMenosMovimento });
+iniciarBarra();
 if (document.getElementById("projetos")) iniciarProjetos();
 iniciarIdioma(); // depois dos projetos, para traduzir também os destaques
 iniciarComentarios();

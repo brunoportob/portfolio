@@ -52,32 +52,33 @@ html.com-barra::-webkit-scrollbar { display: none; }
 .barra {
   display: none;
   position: fixed;
-  inset: 0 0 0 auto;
+  inset: 57px 0 0 auto; /* abaixo do cabeçalho */
   z-index: 11;
-  width: 52px;
+  width: 28px; /* área de clique, maior que a linha */
   touch-action: none;
-  cursor: grab;
+  cursor: pointer;
 }
 .com-barra .barra { display: block; }
-.barra.arrastando { cursor: grabbing; }
-/* Linha: apagada no percurso inteiro e acesa até onde a página já foi lida */
-.barra::before,
-.barra::after { content: ""; position: absolute; left: 50%; top: 64px; width: 1px; }
-.barra::before { bottom: 12px; background: var(--muted); opacity: .35; }
-.barra::after { height: calc(var(--posicao) - 64px + 26px); background: var(--text); }
-.barra-marcador {
+.barra-linha {
   position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 0;
-  width: 52px;
-  height: 52px;
-  /* halo da cor do fundo, para o marcador não se misturar à cena */
-  background: radial-gradient(closest-side, var(--bg) 60%, transparent);
-  translate: 0 var(--posicao); /* e não transform, que a escala abaixo multiplicaria */
+  inset: 12px 8px 12px auto;
+  width: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  transition: width .15s;
 }
-.barra:hover .barra-marcador,
-.barra.arrastando .barra-marcador { scale: 1.2; }
+.barra:hover .barra-linha,
+.barra.arrastando .barra-linha { width: 12px; border-radius: 6px; }
+.barra-linha::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--text);
+  transform: scaleY(var(--progresso, 0));
+  transform-origin: top;
+}
 
 /* Fundo animado */
 #fundo {
