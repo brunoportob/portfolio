@@ -74,8 +74,8 @@ const linkParaConversar = (mensagem) => `${WHATSAPP}${encodeURIComponent(mensage
 
 // O pedido de contato já chega dizendo qual projeto a pessoa viu
 const linksParaConversar = ({ nome }) => [
-  linkParaConversar(`Olá, Bruno! Vi o projeto ${nome} no seu portfolio e preciso de algo parecido.`),
-  linkParaConversar(`Hi, Bruno! I saw the ${nome} project in your portfolio and I need something similar.`),
+  linkParaConversar(`Olá, Bruno! Vi o projeto ${nome} no seu portfolio e tenho um desafio parecido.`),
+  linkParaConversar(`Hi, Bruno! I saw the ${nome} project in your portfolio and I have a similar challenge.`),
 ];
 
 function figura({ arquivo, largura, altura, legenda: [legenda] }) {
@@ -150,9 +150,9 @@ function pagina(projeto, outros) {
 ${secoesDoProjeto(projeto.conteudo)}
 
     <section class="block ask">
-      <h2>Precisa de algo parecido?</h2>
-      <p>Me conte como funciona hoje e o que você quer melhorar.</p>
-      <a class="cta" href="${linksParaConversar(projeto)[0]}" target="_blank" rel="noopener">Conversar no WhatsApp</a>
+      <h2>Um desafio parecido na sua empresa?</h2>
+      <p>Cada operação tem as suas regras. Descreva a sua, e eu avalio o que faz sentido construir e por onde começar.</p>
+      <a class="cta" href="${linksParaConversar(projeto)[0]}" target="_blank" rel="noopener">Falar no WhatsApp</a>
     </section>
 
     <!-- Reações e comentários (scripts/comentarios.js) -->

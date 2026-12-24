@@ -70,8 +70,8 @@ export const INGLES_DOS_PROJETOS = [
     "Roles"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Centro%20de%20Administra%C3%A7%C3%A3o%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Centro%20de%20Administra%C3%A7%C3%A3o%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Centro%20de%20Administra%C3%A7%C3%A3o%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Centro%20de%20Administra%C3%A7%C3%A3o%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ],
   [
     "Investigar um problema de rede costuma exigir várias telas: regras no firewall, clientes no Wi-Fi, registros em outro lugar.",
@@ -162,8 +162,8 @@ export const INGLES_DOS_PROJETOS = [
     "You get the analysis"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20pfSense%20e%20UniFi%20MCP%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20pfSense%20e%20UniFi%20MCP%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20pfSense%20e%20UniFi%20MCP%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20pfSense%20e%20UniFi%20MCP%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ],
   [
     "Registrar tarefas é o tipo de trabalho que todo mundo adia. O Planner MCP deixa isso para a conversa: basta contar ao Claude o que precisa ser feito.",
@@ -238,8 +238,8 @@ export const INGLES_DOS_PROJETOS = [
     "The team follows it"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Planner%20MCP%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Planner%20MCP%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Planner%20MCP%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Planner%20MCP%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ],
   [
     "Site institucional de uma empresa de automação e engenharia industrial, que substituiu o WordPress.",
@@ -302,8 +302,8 @@ export const INGLES_DOS_PROJETOS = [
     "The website's home page"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20mettabr.com%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20mettabr.com%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20mettabr.com%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20mettabr.com%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ],
   [
     "Um pedido de material passa por muita gente: quem precisa, quem aprova, quem compra, quem recebe e quem confere a nota. O SUPRA acompanha esse caminho inteiro.",
@@ -406,8 +406,8 @@ export const INGLES_DOS_PROJETOS = [
     "Check"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20SUPRA%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20SUPRA%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20SUPRA%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20SUPRA%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ],
   [
     "Um jornal digital para apresentar um time na abertura de um evento de cultura. O site tem cara de impresso clássico, com manchetes, editorias e expediente.",
@@ -498,8 +498,8 @@ export const INGLES_DOS_PROJETOS = [
     "One of the games: fact check"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20DNA%20Day%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20DNA%20Day%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20DNA%20Day%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20DNA%20Day%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ],
   [
     "Um programa de cultura só funciona se as pessoas participam e confiam nas regras. O Metta Experience transforma comportamentos e treinamentos em moedas, níveis e recompensas.",
@@ -598,8 +598,8 @@ export const INGLES_DOS_PROJETOS = [
     "Store"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Metta%20Experience%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Metta%20Experience%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Metta%20Experience%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Metta%20Experience%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ],
   [
     "Em uma frota compartilhada, o problema é saber qual carro está livre, quem está com ele e quando volta. O aplicativo responde às três perguntas no celular.",
@@ -686,8 +686,8 @@ export const INGLES_DOS_PROJETOS = [
     "Return"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Agendamento%20de%20Ve%C3%ADculos%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Agendamento%20de%20Ve%C3%ADculos%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Agendamento%20de%20Ve%C3%ADculos%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Agendamento%20de%20Ve%C3%ADculos%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ],
   [
     "Site de um fabricante de máquinas de embalagem industrial, em português e inglês.",
@@ -738,8 +738,8 @@ export const INGLES_DOS_PROJETOS = [
     "Contact"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Filipac%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Filipac%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Filipac%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Filipac%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ],
   [
     "Todo equipamento de TI tem uma história: quem usa, onde está, o que já foi feito nele. Sem um registro único, essa história se perde rápido.",
@@ -806,8 +806,8 @@ export const INGLES_DOS_PROJETOS = [
     "Record"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Gest%C3%A3o%20de%20Ativos%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Gest%C3%A3o%20de%20Ativos%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Gest%C3%A3o%20de%20Ativos%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Gest%C3%A3o%20de%20Ativos%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ],
   [
     "Um sorteio de brindes precisa prender a atenção de quem assiste e não pode falhar na hora. A roleta é um aplicativo para Windows que funciona sem internet.",
@@ -874,8 +874,8 @@ export const INGLES_DOS_PROJETOS = [
     "Full-screen mode, for projecting at the event"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Roleta%20de%20Pr%C3%AAmios%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Roleta%20de%20Pr%C3%AAmios%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Roleta%20de%20Pr%C3%AAmios%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Roleta%20de%20Pr%C3%AAmios%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ],
   [
     "No fechamento do mês, a engenharia precisa saber quantas horas foram para cada projeto. Antes, isso era montado em planilhas.",
@@ -934,7 +934,7 @@ export const INGLES_DOS_PROJETOS = [
     "Monthly closing"
   ],
   [
-    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Work%20Sync%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido.",
-    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Work%20Sync%20project%20in%20your%20portfolio%20and%20I%20need%20something%20similar."
+    "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Work%20Sync%20no%20seu%20portfolio%20e%20tenho%20um%20desafio%20parecido.",
+    "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Work%20Sync%20project%20in%20your%20portfolio%20and%20I%20have%20a%20similar%20challenge."
   ]
 ];

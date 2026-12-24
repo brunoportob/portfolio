@@ -51,7 +51,7 @@ export function iniciarContato() {
     try {
       await guardar(pedido);
       formulario.reset();
-      avisar("Recebi seu contato e vou responder. Tem pressa?", pedido);
+      avisar("Solicitação recebida. Vou analisar e responder. É urgente?", pedido);
     } catch (erro) {
       console.error(erro);
       avisar("Não consegui registrar agora, mas a mensagem está pronta.", pedido);
