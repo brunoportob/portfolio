@@ -129,7 +129,7 @@ ul { list-style: none; }
 .bio { margin-top: 24px; color: var(--muted); }
 .bio strong { color: var(--text); font-weight: 500; }
 
-.links { display: flex; gap: 20px; margin-top: 24px; font-size: 15px; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; font-size: 15px; }
 .links a,
 .contact a {
   text-decoration: underline;
@@ -137,6 +137,16 @@ ul { list-style: none; }
   text-underline-offset: 4px;
   transition: text-decoration-color .15s;
 }
+.links .cta {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity .15s;
+}
+.links .cta:hover { opacity: .85; }
 .links a:hover,
 .contact a:hover { text-decoration-color: var(--text); }
 
@@ -282,6 +292,7 @@ ul { list-style: none; }
 .stack dt { color: var(--muted); }
 
 /* Contato */
+.contact-intro { margin-bottom: 16px; }
 .contact li { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 6px 0; font-size: 15px; }
 .contact span { color: var(--muted); }
 
@@ -307,6 +318,7 @@ ul { list-style: none; }
 @media (max-width: 560px) {
   .intro { padding: 56px 0 40px; }
   .intro h1 { font-size: 30px; }
+  .links .cta { flex-basis: 100%; text-align: center; }
   .nav-links { gap: 14px; }
   [data-view="grade"] .year-list { grid-template-columns: 1fr; }
   .search { min-width: 150px; }
