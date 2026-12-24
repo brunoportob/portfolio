@@ -311,34 +311,41 @@
     <!-- Contato -->
     <section id="contato" class="block">
       <h2>Contato</h2>
-      <p class="contact-intro">Descreva o desafio da sua empresa. Eu analiso o cenário e respondo com um caminho possível.</p>
-      <!-- Enviado por scripts/contato.js; sem JavaScript, ficam os contatos abaixo -->
-      <form id="formulario" class="form" hidden>
-        <label><span>Seu nome</span><input name="nome" required minlength="2" maxlength="100" autocomplete="name"></label>
-        <label><span>WhatsApp ou e-mail</span><input name="contato" required minlength="5" maxlength="150"></label>
-        <label class="wide"><span>Tipo de projeto</span>
-          <select name="assunto">
-            <option value="sistema">Sistema web</option>
-            <option value="aplicativo">Aplicativo</option>
-            <option value="site">Site</option>
-            <option value="ia">IA ou integração</option>
-            <option value="outro">Preciso de orientação</option>
-          </select>
-        </label>
-        <label class="wide"><span>Cenário atual e objetivo</span><textarea name="mensagem" required minlength="10" maxlength="2000" rows="4" placeholder="Ex.: as requisições de compra circulam por e-mail e planilha. Precisamos de aprovação por setor e histórico."></textarea></label>
-        <label class="trap" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
-        <div class="wide form-end">
-          <button class="cta" type="submit">Enviar pelo WhatsApp</button>
-          <p>Uso seus dados só para responder a este contato.</p>
+      <div class="contact-grid">
+        <div class="contact-intro">
+          <h3>Vamos avaliar o seu projeto</h3>
+          <p>Descreva o desafio da sua empresa. Eu analiso o cenário e respondo com um caminho possível.</p>
         </div>
-        <p class="wide form-status" role="status"></p>
-      </form>
-      <ul class="contact">
-        <li><span>E-mail</span><a href="mailto:brunoporto8124@gmail.com">brunoporto8124@gmail.com</a></li>
-        <li><span>WhatsApp</span><a href="https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20seu%20portfolio%20e%20gostaria%20de%20solicitar%20um%20or%C3%A7amento." target="_blank" rel="noopener">(24) 99854-3878</a></li>
-        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/brunoportob/" target="_blank" rel="noopener">/in/brunoportob</a></li>
-        <li><span>GitHub</span><a href="https://github.com/brunoportob" target="_blank" rel="noopener">@brunoportob</a></li>
-      </ul>
+
+        <!-- Enviado por scripts/contato.js; sem JavaScript, ficam os contatos diretos -->
+        <form id="formulario" class="form" hidden>
+          <fieldset class="wide">
+            <legend>Tipo de projeto</legend>
+            <label><input type="radio" name="assunto" value="sistema" required><span>Sistema web</span></label>
+            <label><input type="radio" name="assunto" value="aplicativo" required><span>Aplicativo</span></label>
+            <label><input type="radio" name="assunto" value="site" required><span>Site</span></label>
+            <label><input type="radio" name="assunto" value="ia" required><span>IA ou integração</span></label>
+            <label><input type="radio" name="assunto" value="outro" required><span>Preciso de orientação</span></label>
+          </fieldset>
+          <label class="wide"><span>Cenário atual e objetivo</span><textarea name="mensagem" required minlength="10" maxlength="2000" rows="4" placeholder="Ex.: as requisições de compra circulam por e-mail e planilha. Precisamos de aprovação por setor e histórico."></textarea></label>
+          <label><span>Seu nome</span><input name="nome" required minlength="2" maxlength="100" autocomplete="name"></label>
+          <label><span>WhatsApp ou e-mail</span><input name="contato" required minlength="5" maxlength="150"></label>
+          <label class="trap" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+          <button class="cta wide" type="submit">Solicitar orçamento</button>
+          <p class="wide form-note"><span class="via-whatsapp">O pedido abre pronto no WhatsApp, é só enviar.</span> <span>Uso seus dados só para responder a este contato.</span></p>
+          <p class="wide form-status" role="status"></p>
+        </form>
+
+        <div class="contact-direct">
+          <p>Prefere falar direto?</p>
+          <ul class="contact">
+            <li><span>E-mail</span><a href="mailto:brunoporto8124@gmail.com">brunoporto8124@gmail.com</a></li>
+            <li><span>WhatsApp</span><a href="https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20seu%20portfolio%20e%20gostaria%20de%20solicitar%20um%20or%C3%A7amento." target="_blank" rel="noopener">(24) 99854-3878</a></li>
+            <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/brunoportob/" target="_blank" rel="noopener">/in/brunoportob</a></li>
+            <li><span>GitHub</span><a href="https://github.com/brunoportob" target="_blank" rel="noopener">@brunoportob</a></li>
+          </ul>
+        </div>
+      </div>
     </section>
 
   </main>

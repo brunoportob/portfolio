@@ -406,11 +406,23 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 .steps h3::before { content: counter(passo) ". "; color: var(--muted); }
 
 /* Formulário de contato */
-.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 40px; font-size: 15px; }
-.form label { display: grid; gap: 6px; }
-.form label span { font-size: 14px; color: var(--muted); }
+.form {
+  position: relative;
+  display: grid;
+  grid-area: formulario;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.form fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 0; }
+.form legend, .form > label > span { font-size: 14px; font-weight: 500; }
+.form legend { margin-bottom: 8px; }
+.form > label { display: grid; align-content: start; gap: 8px; }
 .form .wide { grid-column: 1 / -1; }
-.form input, .form select, .form textarea {
+.form textarea, .form > label input {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--line);
@@ -419,14 +431,34 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
   color: var(--text);
   font: inherit;
   font-size: 16px; /* menor que isso, o iPhone dá zoom ao tocar */
+  transition: border-color .15s;
 }
-.form textarea { resize: vertical; }
-.form :is(input, select, textarea):focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.form textarea { min-height: 120px; resize: vertical; }
+.form ::placeholder { color: var(--muted); opacity: 1; }
+.form :is(input, textarea):hover { border-color: var(--muted); }
+.form :is(input, textarea):focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+
+/* Tipo de projeto: o botão de rádio fica invisível por cima do rótulo */
+.form fieldset label { position: relative; }
+.form fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.form fieldset span {
+  display: block;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--muted);
+  transition: color .15s, border-color .15s;
+}
+.form fieldset input:hover + span { border-color: var(--muted); color: var(--text); }
+.form fieldset input:checked + span { border-color: var(--text); background: var(--text); color: var(--bg); }
+.form fieldset input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 2px; }
+
 .form .trap { position: absolute; left: -9999px; }
-.form-end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
-.form-end p { font-size: 13px; color: var(--muted); }
-.form button { border: 0; cursor: pointer; }
+.form button { order: 0; height: 44px; border: 0; font-size: 15px; cursor: pointer; }
 .form button:disabled { opacity: .5; cursor: default; }
+.form-note { font-size: 13px; color: var(--muted); }
+.form-status { font-size: 15px; }
 .form-status:empty { display: none; }
 .form-status a { text-decoration: underline; text-underline-offset: 4px; }
 
@@ -438,9 +470,18 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 .stack { display: grid; grid-template-columns: 160px 1fr; gap: 12px 24px; font-size: 15px; }
 .stack dt { color: var(--muted); }
 
-/* Contato */
-.contact-intro { margin-bottom: 16px; }
-.contact li { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 6px 0; font-size: 15px; }
+/* Contato: chamada e contatos diretos de um lado, formulário do outro */
+.contact-grid {
+  display: grid;
+  grid-template: "chamada formulario" auto "direto formulario" 1fr / minmax(0, 2fr) minmax(0, 3fr);
+  gap: 32px 40px;
+}
+.contact-intro { grid-area: chamada; }
+.contact-intro h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.contact-intro p { margin-top: 12px; color: var(--muted); }
+.contact-direct { grid-area: direto; }
+.contact-direct > p { margin-bottom: 8px; font-size: 15px; font-weight: 600; }
+.contact li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 5px 0; font-size: 14px; }
 .contact span { color: var(--muted); }
 
 /* Rodapé */
@@ -477,13 +518,14 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
   /* Pesquisa e contato vão para uma segunda linha, embaixo do menu */
   .nav-inner::after { content: ""; order: 1; flex-basis: 100%; margin-top: -12px; }
   .search { order: 2; flex: 1 1 0; }
-  .cta { order: 2; }
+  .nav .cta { order: 2; }
   .nav-inner:not(:has(.search)) .cta { flex: 1; } /* páginas de projeto não têm pesquisa */
 }
 
 /* Tela estreita: um destaque por vez (o mesmo limite de scripts/projetos.js) */
 @media (max-width: 719.98px) {
   .featured { grid-template-columns: 1fr; }
+  .contact-grid { grid-template: "chamada" "formulario" "direto" / minmax(0, 1fr); }
   .details, .gallery { grid-template-columns: 1fr; gap: 20px; }
   [data-view="grade"] .year-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-view="lista"] .project { grid-template-columns: 36px minmax(0, 1fr); }
@@ -492,7 +534,7 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 
 /* Celular */
 @media (max-width: 560px) {
-  .form { grid-template-columns: 1fr; }
+  .form { grid-template-columns: 1fr; padding: 16px; }
   .intro { padding: 56px 0 40px; }
   .intro h1 { font-size: 30px; }
   .brand { display: none; } /* o nome já abre a página, logo abaixo */

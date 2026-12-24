@@ -10,8 +10,11 @@ const SUPABASE = {
 };
 const WHATSAPP = "https://wa.me/5524998543878?text=";
 
-const linkComMensagem = ({ nome, contato, mensagem }) =>
-  WHATSAPP + encodeURIComponent(`${traduzir("Olá, Bruno! Meu nome é")} ${nome} (${contato}).\n\n${mensagem}`);
+const linkComMensagem = ({ nome, contato, mensagem }, tipo) =>
+  WHATSAPP +
+  encodeURIComponent(
+    `${traduzir("Olá, Bruno! Meu nome é")} ${nome} (${contato}).\n${traduzir("Tipo de projeto")}: ${tipo}\n\n${mensagem}`
+  );
 
 async function guardar(pedido) {
   const resposta = await fetch(`${SUPABASE.url}/rest/v1/contatos`, {
@@ -26,11 +29,13 @@ export function iniciarContato() {
   const formulario = document.getElementById("formulario");
   const botao = formulario.querySelector("button");
   const aviso = formulario.querySelector(".form-status");
-  if (SUPABASE.chave) botao.textContent = "Enviar";
+  if (SUPABASE.chave) formulario.querySelector(".via-whatsapp").remove();
 
-  function avisar(texto, pedido) {
+  const tipoEscolhido = () => formulario.querySelector("[name=assunto]:checked").nextElementSibling.textContent;
+
+  function avisar(texto, endereco) {
     const link = document.createElement("a");
-    link.href = linkComMensagem(pedido);
+    link.href = endereco;
     link.target = "_blank";
     link.rel = "noopener";
     link.textContent = traduzir("Continuar pelo WhatsApp");
@@ -41,20 +46,21 @@ export function iniciarContato() {
     evento.preventDefault();
     const { site, ...pedido } = Object.fromEntries(new FormData(formulario));
     if (site) return; // campo escondido: só um robô preenche
+    const endereco = linkComMensagem(pedido, tipoEscolhido());
 
     if (!SUPABASE.chave) {
-      window.open(linkComMensagem(pedido), "_blank", "noopener");
-      return avisar("A mensagem está pronta.", pedido);
+      window.open(endereco, "_blank", "noopener");
+      return avisar("A mensagem está pronta.", endereco);
     }
 
     botao.disabled = true;
     try {
       await guardar(pedido);
       formulario.reset();
-      avisar("Solicitação recebida. Vou analisar e responder. É urgente?", pedido);
+      avisar("Solicitação recebida. Vou analisar e responder. É urgente?", endereco);
     } catch (erro) {
       console.error(erro);
-      avisar("Não consegui registrar agora, mas a mensagem está pronta.", pedido);
+      avisar("Não consegui registrar agora, mas a mensagem está pronta.", endereco);
     } finally {
       botao.disabled = false;
     }
