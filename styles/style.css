@@ -409,7 +409,7 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 .form {
   position: relative;
   display: grid;
-  grid-area: formulario;
+  grid-column: 1 / -1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px 16px;
   padding: 24px;
@@ -470,16 +470,10 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 .stack { display: grid; grid-template-columns: 160px 1fr; gap: 12px 24px; font-size: 15px; }
 .stack dt { color: var(--muted); }
 
-/* Contato: chamada e contatos diretos de um lado, formulário do outro */
-.contact-grid {
-  display: grid;
-  grid-template: "chamada formulario" auto "direto formulario" 1fr / minmax(0, 2fr) minmax(0, 3fr);
-  gap: 32px 40px;
-}
-.contact-intro { grid-area: chamada; }
+/* Contato: chamada e contatos diretos lado a lado, formulário embaixo na largura toda */
+.contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; }
 .contact-intro h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
 .contact-intro p { margin-top: 12px; color: var(--muted); }
-.contact-direct { grid-area: direto; }
 .contact-direct > p { margin-bottom: 8px; font-size: 15px; font-weight: 600; }
 .contact li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 5px 0; font-size: 14px; }
 .contact span { color: var(--muted); }
@@ -525,7 +519,8 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 /* Tela estreita: um destaque por vez (o mesmo limite de scripts/projetos.js) */
 @media (max-width: 719.98px) {
   .featured { grid-template-columns: 1fr; }
-  .contact-grid { grid-template: "chamada" "formulario" "direto" / minmax(0, 1fr); }
+  .contact-grid { grid-template-columns: minmax(0, 1fr); }
+  .contact-direct { order: 1; } /* no celular, o formulário vem antes */
   .details, .gallery { grid-template-columns: 1fr; gap: 20px; }
   [data-view="grade"] .year-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-view="lista"] .project { grid-template-columns: 36px minmax(0, 1fr); }

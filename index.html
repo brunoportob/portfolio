@@ -317,25 +317,6 @@
           <p>Descreva o desafio da sua empresa. Eu analiso o cenário e respondo com um caminho possível.</p>
         </div>
 
-        <!-- Enviado por scripts/contato.js; sem JavaScript, ficam os contatos diretos -->
-        <form id="formulario" class="form" hidden>
-          <fieldset class="wide">
-            <legend>Tipo de projeto</legend>
-            <label><input type="radio" name="assunto" value="sistema" required><span>Sistema web</span></label>
-            <label><input type="radio" name="assunto" value="aplicativo" required><span>Aplicativo</span></label>
-            <label><input type="radio" name="assunto" value="site" required><span>Site</span></label>
-            <label><input type="radio" name="assunto" value="ia" required><span>IA ou integração</span></label>
-            <label><input type="radio" name="assunto" value="outro" required><span>Preciso de orientação</span></label>
-          </fieldset>
-          <label class="wide"><span>Cenário atual e objetivo</span><textarea name="mensagem" required minlength="10" maxlength="2000" rows="4" placeholder="Ex.: as requisições de compra circulam por e-mail e planilha. Precisamos de aprovação por setor e histórico."></textarea></label>
-          <label><span>Seu nome</span><input name="nome" required minlength="2" maxlength="100" autocomplete="name"></label>
-          <label><span>WhatsApp ou e-mail</span><input name="contato" required minlength="5" maxlength="150"></label>
-          <label class="trap" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
-          <button class="cta wide" type="submit">Solicitar orçamento</button>
-          <p class="wide form-note"><span class="via-whatsapp">O pedido abre pronto no WhatsApp, é só enviar.</span> <span>Uso seus dados só para responder a este contato.</span></p>
-          <p class="wide form-status" role="status"></p>
-        </form>
-
         <div class="contact-direct">
           <p>Prefere falar direto?</p>
           <ul class="contact">
@@ -345,6 +326,29 @@
             <li><span>GitHub</span><a href="https://github.com/brunoportob" target="_blank" rel="noopener">@brunoportob</a></li>
           </ul>
         </div>
+
+        <!-- Enviado por scripts/contato.js; sem JavaScript, ficam os contatos diretos -->
+        <form id="formulario" class="form" hidden>
+          <label><span>Nome</span><input name="nome" required minlength="2" maxlength="100" autocomplete="name"></label>
+          <label><span>Empresa (opcional)</span><input name="empresa" maxlength="120" autocomplete="organization"></label>
+          <label><span>WhatsApp</span><input name="telefone" type="tel" required minlength="8" maxlength="30" autocomplete="tel" placeholder="(00) 00000-0000"></label>
+          <label><span>E-mail</span><input name="email" type="email" required maxlength="150" autocomplete="email"></label>
+          <fieldset class="wide">
+            <legend>Tipo de projeto</legend>
+            <label><input type="radio" name="assunto" value="sistema" required><span>Sistema web</span></label>
+            <label><input type="radio" name="assunto" value="aplicativo" required><span>Aplicativo</span></label>
+            <label><input type="radio" name="assunto" value="site" required><span>Site</span></label>
+            <label><input type="radio" name="assunto" value="ia" required><span>IA ou integração</span></label>
+            <label><input type="radio" name="assunto" value="orientacao" required><span>Preciso de orientação</span></label>
+            <label><input type="radio" name="assunto" value="outro" required><span>Outro</span></label>
+          </fieldset>
+          <label id="qual-projeto" class="wide" hidden><span>Qual?</span><input name="assunto_outro" required minlength="2" maxlength="100" disabled></label>
+          <label class="wide"><span>Descrição do projeto</span><textarea name="mensagem" required minlength="10" maxlength="2000" rows="4" placeholder="Ex.: as requisições de compra circulam por e-mail e planilha. Precisamos de aprovação por setor e histórico."></textarea></label>
+          <label class="trap" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+          <button class="cta wide" type="submit">Solicitar orçamento</button>
+          <p class="wide form-note"><span class="via-whatsapp">O pedido abre pronto no WhatsApp, é só enviar.</span> <span>Uso seus dados só para responder a este contato.</span></p>
+          <p class="wide form-status" role="status"></p>
+        </form>
       </div>
     </section>
 
