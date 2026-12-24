@@ -1,4 +1,5 @@
 import { iniciarFundo } from "./fundo.js";
+import { iniciarProjetos } from "./projetos.js";
 
 const CHAVE_DO_TEMA = "tema"; // a mesma usada pelo script inline no <head>
 const DURACAO_DA_TROCA_MS = 1400; // "dissolver" do fundo
@@ -70,4 +71,5 @@ function aoClicarNoBotaoDeTema() {
 
 preencherAnoDoRodape();
 prepararCascataDoTexto();
+iniciarProjetos();
 document.querySelector(".theme-toggle").addEventListener("click", aoClicarNoBotaoDeTema);

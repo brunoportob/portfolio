@@ -21,7 +21,7 @@ const REDUCAO_DA_CENA = { inicial: 2.5, maxima: 6, passo: 1.4 };
 const QUADROS_POR_MEDICAO = 45;
 const QUADRO_LENTO_S = 0.04; // 30 quadros por segundo ainda é aceitável: há telas e baterias que limitam nisso
 
-const LARGURA_LATERAL_MINIMA = 260; // px livres ao lado do texto para o buraco negro caber ali
+const LARGURA_LATERAL_MINIMA = 220; // px livres ao lado do texto para o buraco negro caber ali
 
 const suavizar = (progresso) => 0.5 - 0.5 * Math.cos(Math.PI * progresso);
 const valorDoTema = (tema) => (tema === "light" ? TEMA_CLARO : TEMA_ESCURO);

@@ -64,87 +64,145 @@
       </div>
     </section>
 
-    <!-- Projetos -->
+    <!-- Projetos: a data é o mês em que cada um começou; data-destaque é a ordem nos destaques -->
     <section id="projetos" class="block">
-      <h2>Projetos</h2>
-
-      <h3 class="group">Sistemas internos</h3>
-      <ul class="projects">
-        <li class="project">
-          <div class="project-head"><span class="project-name">Work Sync</span><span class="project-type">Web</span></div>
-          <p>Controle de ponto e distribuição de horas por projeto. Substituiu planilhas no fechamento mensal da engenharia.</p>
-          <p class="tech">React · TypeScript · Supabase · TanStack Query</p>
-        </li>
-        <li class="project">
-          <div class="project-head"><span class="project-name">SUPRA</span><span class="project-type">Web</span></div>
-          <p>Requisições de material e almoxarifado, da abertura à conclusão. Substituiu um sistema legado em PHP.</p>
-          <p class="tech">React · TypeScript · Supabase · Edge Functions</p>
-        </li>
-        <li class="project">
-          <div class="project-head"><span class="project-name">Metta Experience</span><span class="project-type">Web + Mobile</span></div>
-          <p>Cultura organizacional com moedas, níveis e loja de resgates. App para o colaborador, painel para o RH.</p>
-          <p class="tech">Expo · React Native · React · Supabase</p>
-        </li>
-        <li class="project">
-          <div class="project-head"><span class="project-name">Centro de Administração</span><span class="project-type">Web</span></div>
-          <p>Controle de acesso de todas as pessoas em todos os sistemas, com histórico de cada alteração.</p>
-          <p class="tech">React · PostgreSQL · RLS</p>
-        </li>
-        <li class="project">
-          <div class="project-head"><span class="project-name">Gestão de Ativos</span><span class="project-type">Web</span></div>
-          <p>Inventário de TI com login Microsoft, auditoria e QR Code em cada equipamento.</p>
-          <p class="tech">React · Supabase · Entra ID</p>
-        </li>
-        <li class="project">
-          <div class="project-head"><span class="project-name">Agendamento de Veículos</span><span class="project-type">Mobile</span></div>
-          <p>Reserva dos veículos da frota pelo celular.</p>
-          <p class="tech">Expo · React Native · Supabase</p>
-        </li>
-      </ul>
-
-      <h3 class="group">Sites</h3>
-      <ul class="projects">
-        <li class="project">
-          <div class="project-head">
-            <a class="project-name" href="https://mettabr.com" target="_blank" rel="noopener">mettabr.com <span class="arrow" aria-hidden="true">↗</span></a>
-            <span class="project-type">Site</span>
+      <div id="destaques" hidden>
+        <div class="section-head">
+          <h2>Destaques</h2>
+          <div class="pager">
+            <span class="featured-position" aria-live="polite"></span>
+            <button type="button" aria-label="Destaques anteriores"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <button type="button" aria-label="Próximos destaques"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
           </div>
-          <p>Site institucional que substituiu o WordPress. Conteúdo editável no banco e 4 idiomas.</p>
-          <p class="tech">React · Tailwind · Supabase · Vercel</p>
-        </li>
-        <li class="project">
-          <div class="project-head">
-            <a class="project-name" href="https://filipac.com.br" target="_blank" rel="noopener">Filipac <span class="arrow" aria-hidden="true">↗</span></a>
-            <span class="project-type">Site</span>
-          </div>
-          <p>Site bilíngue de fabricante de máquinas de embalagem industrial.</p>
-          <p class="tech">React · Vite · Vercel</p>
-        </li>
-        <li class="project">
-          <div class="project-head"><span class="project-name">DNA Day</span><span class="project-type">Site</span></div>
-          <p>Jornal digital interativo para um evento de cultura, com área de redação para publicar reportagens.</p>
-          <p class="tech">Next.js · Supabase · Motion</p>
-        </li>
-      </ul>
+        </div>
+        <ul class="featured"></ul>
+      </div>
 
-      <h3 class="group">IA e ferramentas</h3>
-      <ul class="projects">
-        <li class="project">
-          <div class="project-head"><span class="project-name">Planner MCP</span><span class="project-type">IA</span></div>
-          <p>Conecta o Claude ao Microsoft Planner para criar e atualizar tarefas por conversa.</p>
-          <p class="tech">Next.js · MCP · Microsoft Graph</p>
-        </li>
-        <li class="project">
-          <div class="project-head"><span class="project-name">pfSense e UniFi MCP</span><span class="project-type">IA</span></div>
-          <p>Conectores somente leitura para o Claude analisar firewall e rede Wi-Fi.</p>
-          <p class="tech">TypeScript · Node.js · MCP</p>
-        </li>
-        <li class="project">
-          <div class="project-head"><span class="project-name">Roleta de Prêmios</span><span class="project-type">Desktop</span></div>
-          <p>Sorteios animados para eventos, com controle de probabilidades e modo tela cheia.</p>
-          <p class="tech">Electron · Node.js · Express</p>
-        </li>
-      </ul>
+      <div class="section-head">
+        <h2>Todos os projetos</h2>
+        <div class="project-tools" hidden>
+          <label class="search">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="pesquisa" type="search" placeholder="Pesquisar" aria-label="Pesquisar projeto" autocomplete="off">
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <div class="view-toggle" role="group" aria-label="Visualização">
+            <button type="button" data-view="lista"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Lista</button>
+            <button type="button" data-view="grade"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Grade</button>
+          </div>
+        </div>
+      </div>
+      <p class="search-status" role="status"></p>
+
+      <div class="projects" data-view="lista">
+        <section class="year">
+          <h3 class="year-head"><span>2026</span><span class="year-count">9 projetos</span></h3>
+          <ul class="year-list">
+            <li class="project">
+              <time class="project-date" datetime="2026-12">Dez <span class="project-year">2026</span></time>
+              <div class="project-body">
+                <h4 class="project-name">Centro de Administração</h4>
+                <p>Controle de acesso de todas as pessoas em todos os sistemas, com histórico de cada alteração.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#web</button><button class="tag" type="button">#react</button><button class="tag" type="button">#postgresql</button><button class="tag" type="button">#rls</button></div>
+            </li>
+            <li class="project">
+              <time class="project-date" datetime="2026-12">Dez <span class="project-year">2026</span></time>
+              <div class="project-body">
+                <h4 class="project-name">pfSense e UniFi MCP</h4>
+                <p>Conectores somente leitura para o Claude analisar firewall e rede Wi-Fi.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#ia</button><button class="tag" type="button">#mcp</button><button class="tag" type="button">#typescript</button><button class="tag" type="button">#nodejs</button></div>
+            </li>
+            <li class="project" data-destaque="5">
+              <time class="project-date" datetime="2026-11">Nov <span class="project-year">2026</span></time>
+              <div class="project-body">
+                <h4 class="project-name">Planner MCP</h4>
+                <p>Conecta o Claude ao Microsoft Planner para criar e atualizar tarefas por conversa.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#ia</button><button class="tag" type="button">#mcp</button><button class="tag" type="button">#nextjs</button><button class="tag" type="button">#microsoft-graph</button></div>
+            </li>
+            <li class="project" data-destaque="4">
+              <time class="project-date" datetime="2026-11">Nov <span class="project-year">2026</span></time>
+              <div class="project-body">
+                <h4 class="project-name"><a href="https://mettabr.com" target="_blank" rel="noopener">mettabr.com <span class="arrow" aria-hidden="true">↗</span></a></h4>
+                <p>Site institucional que substituiu o WordPress. Conteúdo editável no banco e 4 idiomas.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#site</button><button class="tag" type="button">#react</button><button class="tag" type="button">#tailwind</button><button class="tag" type="button">#supabase</button></div>
+            </li>
+            <li class="project" data-destaque="2">
+              <time class="project-date" datetime="2026-10">Out <span class="project-year">2026</span></time>
+              <div class="project-body">
+                <h4 class="project-name">SUPRA</h4>
+                <p>Requisições de material e almoxarifado, da abertura à conclusão. Substituiu um sistema legado em PHP.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#web</button><button class="tag" type="button">#react</button><button class="tag" type="button">#typescript</button><button class="tag" type="button">#supabase</button></div>
+            </li>
+            <li class="project">
+              <time class="project-date" datetime="2026-09">Set <span class="project-year">2026</span></time>
+              <div class="project-body">
+                <h4 class="project-name">DNA Day</h4>
+                <p>Jornal digital interativo para um evento de cultura, com área de redação para publicar reportagens.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#site</button><button class="tag" type="button">#nextjs</button><button class="tag" type="button">#supabase</button><button class="tag" type="button">#motion</button></div>
+            </li>
+            <li class="project" data-destaque="3">
+              <time class="project-date" datetime="2026-09">Set <span class="project-year">2026</span></time>
+              <div class="project-body">
+                <h4 class="project-name">Metta Experience</h4>
+                <p>Cultura organizacional com moedas, níveis e loja de resgates. App para o colaborador, painel para o RH.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#web</button><button class="tag" type="button">#mobile</button><button class="tag" type="button">#react-native</button><button class="tag" type="button">#supabase</button></div>
+            </li>
+            <li class="project">
+              <time class="project-date" datetime="2026-08">Ago <span class="project-year">2026</span></time>
+              <div class="project-body">
+                <h4 class="project-name">Agendamento de Veículos</h4>
+                <p>Reserva dos veículos da frota pelo celular.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#mobile</button><button class="tag" type="button">#expo</button><button class="tag" type="button">#react-native</button><button class="tag" type="button">#supabase</button></div>
+            </li>
+            <li class="project">
+              <time class="project-date" datetime="2026-06">Jun <span class="project-year">2026</span></time>
+              <div class="project-body">
+                <h4 class="project-name"><a href="https://filipac.com.br" target="_blank" rel="noopener">Filipac <span class="arrow" aria-hidden="true">↗</span></a></h4>
+                <p>Site bilíngue de fabricante de máquinas de embalagem industrial.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#site</button><button class="tag" type="button">#react</button><button class="tag" type="button">#vite</button><button class="tag" type="button">#vercel</button></div>
+            </li>
+          </ul>
+        </section>
+        <section class="year">
+          <h3 class="year-head"><span>2025</span><span class="year-count">3 projetos</span></h3>
+          <ul class="year-list">
+            <li class="project" data-destaque="6">
+              <time class="project-date" datetime="2025-10">Out <span class="project-year">2025</span></time>
+              <div class="project-body">
+                <h4 class="project-name">Gestão de Ativos</h4>
+                <p>Inventário de TI com login Microsoft, auditoria e QR Code em cada equipamento.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#web</button><button class="tag" type="button">#react</button><button class="tag" type="button">#supabase</button><button class="tag" type="button">#entra-id</button></div>
+            </li>
+            <li class="project">
+              <time class="project-date" datetime="2025-09">Set <span class="project-year">2025</span></time>
+              <div class="project-body">
+                <h4 class="project-name">Roleta de Prêmios</h4>
+                <p>Sorteios animados para eventos, com controle de probabilidades e modo tela cheia.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#desktop</button><button class="tag" type="button">#electron</button><button class="tag" type="button">#nodejs</button><button class="tag" type="button">#express</button></div>
+            </li>
+            <li class="project" data-destaque="1">
+              <time class="project-date" datetime="2025-08">Ago <span class="project-year">2025</span></time>
+              <div class="project-body">
+                <h4 class="project-name">Work Sync</h4>
+                <p>Controle de ponto e distribuição de horas por projeto. Substituiu planilhas no fechamento mensal da engenharia.</p>
+              </div>
+              <div class="tags"><button class="tag" type="button">#web</button><button class="tag" type="button">#react</button><button class="tag" type="button">#typescript</button><button class="tag" type="button">#supabase</button></div>
+            </li>
+          </ul>
+        </section>
+      </div>
+      <p class="no-results" hidden>Nenhum projeto encontrado. <button type="button">Limpar pesquisa</button></p>
     </section>
 
     <!-- Stack -->

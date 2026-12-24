@@ -1,0 +1,134 @@
+// Destaques, pesquisa e troca entre lista e grade. Os projetos ficam no index.html:
+// este arquivo só lê o que já está na página, que continua completa sem JavaScript.
+
+const CHAVE_DA_VISUALIZACAO = "visualizacao";
+const TELA_LARGA = matchMedia("(min-width: 720px)");
+const DESTAQUES_POR_PAGINA = { larga: 3, estreita: 1 };
+
+const semAcentos = (texto) => texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const contar = (quantidade) => `${quantidade} ${quantidade === 1 ? "projeto" : "projetos"}`;
+
+function iniciarDestaques(projetos) {
+  const secao = document.getElementById("destaques");
+  const lista = secao.querySelector(".featured");
+  const posicao = secao.querySelector(".featured-position");
+  const [anterior, proximo] = secao.querySelectorAll(".pager button");
+
+  const cartoes = projetos
+    .filter((projeto) => projeto.dataset.destaque)
+    .sort((a, b) => a.dataset.destaque - b.dataset.destaque)
+    .map((projeto) => projeto.cloneNode(true));
+  let primeiro = 0;
+
+  const porPagina = () => (TELA_LARGA.matches ? DESTAQUES_POR_PAGINA.larga : DESTAQUES_POR_PAGINA.estreita);
+
+  function mostrar() {
+    const inicio = primeiro - (primeiro % porPagina());
+    const fim = Math.min(inicio + porPagina(), cartoes.length);
+    const intervalo = fim - inicio > 1 ? `${inicio + 1}–${fim}` : `${fim}`;
+    lista.replaceChildren(...cartoes.slice(inicio, fim));
+    posicao.textContent = `${intervalo} de ${cartoes.length}`;
+    primeiro = inicio;
+  }
+
+  // Depois da última página, volta para a primeira
+  function avancar(paginas) {
+    const total = Math.ceil(cartoes.length / porPagina());
+    const pagina = primeiro / porPagina();
+    primeiro = ((pagina + paginas + total) % total) * porPagina();
+    mostrar();
+  }
+
+  anterior.addEventListener("click", () => avancar(-1));
+  proximo.addEventListener("click", () => avancar(1));
+  TELA_LARGA.addEventListener("change", mostrar);
+  mostrar();
+  secao.hidden = false;
+}
+
+function iniciarPesquisa(projetos) {
+  const campo = document.getElementById("pesquisa");
+  const aviso = document.querySelector(".no-results");
+  const resultado = document.querySelector(".search-status");
+  const anos = [...document.querySelectorAll(".year")];
+  const indice = new Map(projetos.map((projeto) => [projeto, semAcentos(projeto.textContent)]));
+
+  function filtrar() {
+    const termos = semAcentos(campo.value).split(/\s+/).filter(Boolean);
+    projetos.forEach((projeto) => {
+      projeto.hidden = !termos.every((termo) => indice.get(projeto).includes(termo));
+    });
+
+    anos.forEach((ano) => {
+      const visiveis = ano.querySelectorAll(".project:not([hidden])").length;
+      ano.hidden = visiveis === 0;
+      ano.querySelector(".year-count").textContent = contar(visiveis);
+    });
+
+    const encontrados = projetos.filter((projeto) => !projeto.hidden).length;
+    aviso.hidden = encontrados > 0;
+    resultado.textContent = termos.length > 0 ? `${contar(encontrados)} na pesquisa` : "";
+  }
+
+  function pesquisar(texto) {
+    campo.value = texto;
+    filtrar();
+  }
+
+  function limparPesquisa() {
+    pesquisar("");
+    campo.focus();
+  }
+
+  // Sem focar o campo: no celular, o foco abriria o teclado por cima do resultado
+  function pesquisarPelaTag({ target }) {
+    const tag = target.closest(".tag");
+    if (!tag) return;
+    pesquisar(tag.textContent);
+    campo.scrollIntoView({ block: "start" });
+  }
+
+  function aoUsarAtalho(evento) {
+    const estaDigitando = evento.target.matches("input, textarea");
+    if (evento.key !== "/" || estaDigitando) return;
+    evento.preventDefault();
+    campo.focus();
+  }
+
+  campo.addEventListener("input", filtrar);
+  campo.addEventListener("keydown", ({ key }) => {
+    if (key === "Escape") limparPesquisa();
+  });
+  aviso.querySelector("button").addEventListener("click", limparPesquisa);
+  document.addEventListener("keydown", aoUsarAtalho);
+  document.getElementById("projetos").addEventListener("click", pesquisarPelaTag);
+  filtrar();
+}
+
+function iniciarVisualizacao() {
+  const lista = document.querySelector(".projects");
+  const botoes = [...document.querySelectorAll(".view-toggle button")];
+
+  function mostrarComo(visualizacao) {
+    lista.dataset.view = visualizacao;
+    botoes.forEach((botao) => {
+      botao.setAttribute("aria-pressed", String(botao.dataset.view === visualizacao));
+    });
+  }
+
+  botoes.forEach((botao) =>
+    botao.addEventListener("click", () => {
+      mostrarComo(botao.dataset.view);
+      localStorage.setItem(CHAVE_DA_VISUALIZACAO, botao.dataset.view);
+    })
+  );
+  mostrarComo(localStorage.getItem(CHAVE_DA_VISUALIZACAO) === "grade" ? "grade" : "lista");
+}
+
+export function iniciarProjetos() {
+  const projetos = [...document.querySelectorAll(".projects .project")];
+  iniciarDestaques(projetos);
+  iniciarPesquisa(projetos);
+  iniciarVisualizacao();
+  document.querySelector(".project-tools").hidden = false;
+}
