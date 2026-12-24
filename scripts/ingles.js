@@ -1,5 +1,8 @@
 // Tradução para o inglês: texto da página em português → texto em inglês.
 // Ao mudar ou incluir um texto no index.html, atualize a linha dele aqui.
+// Os textos próprios de cada projeto ficam em ferramentas/conteudo-dos-projetos.mjs.
+
+import { INGLES_DOS_PROJETOS } from "./ingles-projetos.js";
 
 const linkDoWhatsApp = (mensagem) => `https://wa.me/5524998543878?text=${encodeURIComponent(mensagem)}`;
 
@@ -108,6 +111,13 @@ export const INGLES = new Map([
   ],
 
   // Páginas dos projetos
+  ...INGLES_DOS_PROJETOS,
+  ["Sobre o projeto", "About the project"],
+  ["O que ele faz", "What it does"],
+  ["Por dentro", "Under the hood"],
+  ["Precisa de algo parecido?", "Need something similar?"],
+  ["Me conte como funciona hoje e o que você quer melhorar.", "Tell me how it works today and what you want to improve."],
+  ["Conversar no WhatsApp", "Chat on WhatsApp"],
   ["Acessar o site", "Visit the website"],
   ["Outros projetos", "Other projects"],
   ["O que você achou?", "What do you think?"],

@@ -6,7 +6,7 @@ import { INGLES } from "./ingles.js";
 const CHAVE_DO_IDIOMA = "idioma"; // a mesma usada pelo script inline no <head>
 const PORTUGUES = "pt-br";
 const EM_INGLES = "en";
-const ATRIBUTOS_COM_TEXTO = ["aria-label", "placeholder", "content", "href"];
+const ATRIBUTOS_COM_TEXTO = ["aria-label", "placeholder", "content", "href", "alt"];
 
 const raiz = document.documentElement;
 const semEspacosExtras = (texto) => texto.replace(/\s+/g, " ").trim();

@@ -29,7 +29,7 @@
   <link href="/styles/style.css" rel="stylesheet">
 </head>
 <body>
-  <!-- Gerado por ferramentas/gerar-paginas.mjs: não edite aqui, edite o index.html -->
+  <!-- Gerado por ferramentas/gerar-paginas.mjs: não edite aqui, edite o index.html ou o conteudo-dos-projetos.mjs -->
 
   <!-- Fundo animado em WebGL (desenhado por scripts/fundo.js) -->
   <canvas id="fundo" aria-hidden="true"></canvas>
@@ -63,6 +63,65 @@
       <h1>pfSense e UniFi MCP</h1>
       <p class="bio">Conectores somente leitura para o Claude analisar firewall e rede Wi-Fi.</p>
       <div class="tags"><span class="tag">#ia</span><span class="tag">#mcp</span><span class="tag">#typescript</span><span class="tag">#nodejs</span></div>
+    </section>
+
+
+    <section class="block">
+      <h2>Sobre o projeto</h2>
+      <div class="about">
+        <p>Investigar um problema de rede costuma exigir várias telas: regras no firewall, clientes no Wi-Fi, registros em outro lugar.</p>
+        <p>São dois conectores MCP, um para o pfSense e outro para o UniFi. Com eles, a pergunta é feita em português ao Claude, que consulta os equipamentos e cruza as respostas.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>O que ele faz</h2>
+      <ul class="details">
+        <li>
+          <h3>Firewall</h3>
+          <p>Regras, redirecionamentos de porta, endereços entregues e registros.</p>
+        </li>
+        <li>
+          <h3>Links de internet</h3>
+          <p>Estado de cada link, com latência e perda.</p>
+        </li>
+        <li>
+          <h3>Rede Wi-Fi</h3>
+          <p>Pontos de acesso, canais, potência, redes e clientes conectados.</p>
+        </li>
+        <li>
+          <h3>Eventos e alarmes</h3>
+          <p>O que aconteceu há pouco e a saúde geral da rede.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>Por dentro</h2>
+      <ul class="details">
+        <li>
+          <h3>Somente leitura de verdade</h3>
+          <p>Nas consultas, o código só faz leitura. Não existe ferramenta para criar, editar ou apagar.</p>
+        </li>
+        <li>
+          <h3>Segredos filtrados</h3>
+          <p>O conector do UniFi remove senhas, chaves e tokens das respostas antes de entregá-las.</p>
+        </li>
+        <li>
+          <h3>Nada exposto na internet</h3>
+          <p>Os conectores rodam no computador que já enxerga a rede.</p>
+        </li>
+        <li>
+          <h3>Testes sem equipamento</h3>
+          <p>Um pfSense e um controlador UniFi simulados permitem testar sem tocar na rede real.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="block ask">
+      <h2>Precisa de algo parecido?</h2>
+      <p>Me conte como funciona hoje e o que você quer melhorar.</p>
+      <a class="cta" href="https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20pfSense%20e%20UniFi%20MCP%20no%20seu%20portfolio%20e%20preciso%20de%20algo%20parecido." target="_blank" rel="noopener">Conversar no WhatsApp</a>
     </section>
 
     <!-- Reações e comentários (scripts/comentarios.js) -->

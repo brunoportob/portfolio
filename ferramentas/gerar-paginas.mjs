@@ -1,11 +1,15 @@
-// Gera projetos/<nome>/index.html a partir do index.html, que continua sendo a única fonte
-// dos textos, do cabeçalho e do rodapé. Uso, na raiz do repositório: node ferramentas/gerar-paginas.mjs
+// Gera projetos/<nome>/index.html a partir do index.html, de onde vêm a descrição, o cabeçalho
+// e o rodapé, e do conteudo-dos-projetos.mjs, de onde vem o resto de cada página.
+// Gera também scripts/ingles-projetos.js, com a tradução desse conteúdo. Uso, na raiz do repositório: node ferramentas/gerar-paginas.mjs
 
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { CONTEUDO } from "./conteudo-dos-projetos.mjs";
 
 const RAIZ = new URL("../", import.meta.url);
 const PASTA = new URL("projetos/", RAIZ);
+const TRADUCAO = new URL("scripts/ingles-projetos.js", RAIZ);
 const OUTROS_PROJETOS = 3;
+const WHATSAPP = "https://wa.me/5524998543878?text=";
 
 const inicio = readFileSync(new URL("index.html", RAIZ), "utf8").replace(/\r\n/g, "\n");
 
@@ -25,9 +29,11 @@ const comLinksParaOInicio = (html) => html.replace(/href="#([^"]*)"/g, (_, secao
 
 function lerProjeto(item) {
   const link = extrair(item, /<h4 class="project-name"><a href="\/projetos\/[^"]+\/">[^<]+<\/a>/, "o link de um projeto");
+  const slug = extrair(link, /projetos\/([^"]+)\//, "o endereço de um projeto");
+  if (!CONTEUDO[slug]) throw new Error(`Falta o projeto ${slug} no conteudo-dos-projetos.mjs`);
   return {
-    item,
-    slug: extrair(link, /projetos\/([^"]+)\//, "o endereço de um projeto"),
+    slug,
+    conteudo: CONTEUDO[slug],
     nome: extrair(link, /">([^<]+)<\/a>/, "o nome de um projeto"),
     data: extrair(item, /<time[\s\S]*?<\/time>/, "a data de um projeto"),
     descricao: extrair(item, /<p>([\s\S]*?)<\/p>/, "a descrição de um projeto"),
@@ -64,13 +70,60 @@ const cabecalho = comLinksParaOInicio(
 );
 const rodape = comLinksParaOInicio(extrair(inicio, /<footer[\s\S]*?<\/footer>/, "o rodapé"));
 
+const linkParaConversar = (mensagem) => `${WHATSAPP}${encodeURIComponent(mensagem)}`;
+
+// O pedido de contato já chega dizendo qual projeto a pessoa viu
+const linksParaConversar = ({ nome }) => [
+  linkParaConversar(`Olá, Bruno! Vi o projeto ${nome} no seu portfolio e preciso de algo parecido.`),
+  linkParaConversar(`Hi, Bruno! I saw the ${nome} project in your portfolio and I need something similar.`),
+];
+
+function figura({ arquivo, largura, altura, legenda: [legenda] }) {
+  return `
+    <figure class="shot">
+      <img src="/images/projetos/${arquivo}" width="${largura}" height="${altura}" alt="${legenda}">
+      <figcaption>${legenda}</figcaption>
+    </figure>
+`;
+}
+
+function listaDeDetalhes(itens) {
+  const linhas = itens.map(([[titulo], [texto]]) => `
+        <li>
+          <h3>${titulo}</h3>
+          <p>${texto}</p>
+        </li>`);
+  return `<ul class="details">${linhas.join("")}
+      </ul>`;
+}
+
+function secoesDoProjeto({ sobre, recursos, porDentro, imagem }) {
+  return `${imagem ? figura(imagem) : ""}
+    <section class="block">
+      <h2>Sobre o projeto</h2>
+      <div class="about">${sobre.map(([texto]) => `
+        <p>${texto}</p>`).join("")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>O que ele faz</h2>
+      ${listaDeDetalhes(recursos)}
+    </section>
+
+    <section class="block">
+      <h2>Por dentro</h2>
+      ${listaDeDetalhes(porDentro)}
+    </section>`;
+}
+
 function pagina(projeto, outros) {
   const { slug, nome, data, descricao, tags, site } = projeto;
   const linkDoSite = site ? `\n      <div class="links">\n        <a href="${site}" target="_blank" rel="noopener"><span>Acessar o site</span><span aria-hidden="true">↗</span></a>\n      </div>` : "";
 
   return `${cabecaDaPagina(projeto)}
 <body>
-  <!-- Gerado por ferramentas/gerar-paginas.mjs: não edite aqui, edite o index.html -->
+  <!-- Gerado por ferramentas/gerar-paginas.mjs: não edite aqui, edite o index.html ou o conteudo-dos-projetos.mjs -->
 
   <!-- Fundo animado em WebGL (desenhado por scripts/fundo.js) -->
   <canvas id="fundo" aria-hidden="true"></canvas>
@@ -85,6 +138,14 @@ function pagina(projeto, outros) {
       <h1>${nome}</h1>
       <p class="bio">${descricao}</p>
       <div class="tags">${marcarTags(tags)}</div>${linkDoSite}
+    </section>
+
+${secoesDoProjeto(projeto.conteudo)}
+
+    <section class="block ask">
+      <h2>Precisa de algo parecido?</h2>
+      <p>Me conte como funciona hoje e o que você quer melhorar.</p>
+      <a class="cta" href="${linksParaConversar(projeto)[0]}" target="_blank" rel="noopener">Conversar no WhatsApp</a>
     </section>
 
     <!-- Reações e comentários (scripts/comentarios.js) -->
@@ -109,6 +170,21 @@ function pagina(projeto, outros) {
 `;
 }
 
+function traducoesDoProjeto(projeto) {
+  const { sobre, recursos, porDentro, imagem } = projeto.conteudo;
+  return [...sobre, ...recursos.flat(), ...porDentro.flat(), ...(imagem ? [imagem.legenda] : []), linksParaConversar(projeto)];
+}
+
+// Um texto repetido em dois projetos só pode ter uma tradução
+function juntarTraducoes(pares) {
+  const traducoes = new Map();
+  pares.forEach(([portugues, ingles]) => {
+    if ((traducoes.get(portugues) ?? ingles) !== ingles) throw new Error(`Duas traduções para "${portugues}"`);
+    traducoes.set(portugues, ingles);
+  });
+  return [...traducoes];
+}
+
 const projetos = [...inicio.matchAll(/<li class="project"[\s\S]*?<\/li>/g)].map(([item]) => lerProjeto(item));
 
 rmSync(PASTA, { recursive: true, force: true }); // some com a página de projeto removido ou renomeado
@@ -118,4 +194,10 @@ projetos.forEach((projeto, posicao) => {
   mkdirSync(pasta, { recursive: true });
   writeFileSync(new URL("index.html", pasta), pagina(projeto, seguintes));
 });
+
+const traducoes = juntarTraducoes(projetos.flatMap(traducoesDoProjeto));
+writeFileSync(TRADUCAO, `// Gerado por ferramentas/gerar-paginas.mjs: não edite aqui, edite o conteudo-dos-projetos.mjs
+
+export const INGLES_DOS_PROJETOS = ${JSON.stringify(traducoes, null, 2)};
+`);
 console.log(`${projetos.length} páginas geradas em projetos/`);
