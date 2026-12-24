@@ -166,6 +166,8 @@ ul { list-style: none; }
 #destaques { margin-bottom: 48px; }
 .featured { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
+.featured .is-offstage { visibility: hidden; }
+
 .pager { display: flex; align-items: center; }
 .featured-position { margin-right: 12px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .pager button {

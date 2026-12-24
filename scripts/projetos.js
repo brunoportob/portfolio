@@ -26,7 +26,11 @@ function iniciarDestaques(projetos) {
     const inicio = primeiro - (primeiro % porPagina());
     const fim = Math.min(inicio + porPagina(), cartoes.length);
     const intervalo = fim - inicio > 1 ? `${inicio + 1}–${fim}` : `${fim}`;
-    lista.replaceChildren(...cartoes.slice(inicio, fim));
+    // Todos ficam na mesma linha da grade, sobrepostos: a altura é sempre a do maior cartão
+    cartoes.forEach((cartao, indice) => {
+      cartao.style.gridArea = `1 / ${(indice % porPagina()) + 1}`;
+      cartao.classList.toggle("is-offstage", indice < inicio || indice >= fim);
+    });
     posicao.textContent = `${intervalo} de ${cartoes.length}`;
     primeiro = inicio;
   }
@@ -39,6 +43,7 @@ function iniciarDestaques(projetos) {
     mostrar();
   }
 
+  lista.append(...cartoes);
   anterior.addEventListener("click", () => avancar(-1));
   proximo.addEventListener("click", () => avancar(1));
   TELA_LARGA.addEventListener("change", mostrar);
