@@ -5,7 +5,7 @@
 
 import { RAIO_DA_NAVE } from "./shaders.js";
 
-const QUANTIDADE = 9000;
+const QUANTIDADE = 12000;
 const MODULOS = 12;
 const PARTE_NO_CENTRO = 0.16; // dos grãos: cabine e corredor
 const PARTE_GRAUDA = 0.18; // dos grãos: têm 2 px em vez de 1
@@ -18,9 +18,11 @@ const CORRENTEZA = {
   giro: 2.3, // radianos por segundo; aumenta perto do centro
   queda: 0.42, // raios por segundo
   aceleracao: 0.45,
+  pressa: 0.55, // raios por segundo a mais para cada raio de distância fora da sombra
   arranque: 0.7, // segundos até o grão pegar a velocidade da correnteza
 };
 const ATRASO_MAXIMO_NA_VOLTA = 0.24; // fração da volta
+const FAIXA_FRAGIL = 0.3; // do desgaste: os próximos a se soltar já largam poeira
 const POEIRA_NA_VOLTA = 80; // px de espalhamento no começo
 
 const entre = (minimo, maximo) => minimo + Math.random() * (maximo - minimo);
@@ -108,7 +110,9 @@ export function criarGraos() {
 
     const embalo = Math.min(grao.idade / CORRENTEZA.arranque, 1) * grao.ritmo;
     const giro = CORRENTEZA.giro * Math.min(raio / distancia, 6) * embalo;
-    const queda = (CORRENTEZA.queda + CORRENTEZA.aceleracao * proximidade) * raio * embalo;
+    const foraDaSombra = Math.max(distancia / raio - 1, 0);
+    const queda =
+      (CORRENTEZA.queda + CORRENTEZA.aceleracao * proximidade + CORRENTEZA.pressa * foraDaSombra) * raio * embalo;
     const angulo = Math.atan2(y, x) - giro * segundos;
     const novaDistancia = distancia - queda * segundos;
 
@@ -122,13 +126,14 @@ export function criarGraos() {
   }
 
   return {
-    /** Solta uns poucos grãos da nave inteira, que está passando perto do buraco negro. */
+    /** Solta grãos da parte da nave que está se despedaçando; quanto mais desgaste, mais grãos. */
     soltarPoeira(quantidade, nave, inclinacao) {
       const posicionar = criarProjecao(nave, inclinacao);
       const inteiros = Math.floor(quantidade + Math.random());
       for (let vez = 0; vez < inteiros; vez++) {
         const grao = graos[Math.floor(Math.random() * QUANTIDADE)];
-        if (grao.estado === PRESO) soltar(grao, nave, posicionar);
+        const estaFragil = momentoDeSoltar(grao, nave.desgaste) < nave.desgaste.quanto + FAIXA_FRAGIL;
+        if (grao.estado === PRESO && estaFragil) soltar(grao, nave, posicionar);
       }
     },
 
@@ -136,6 +141,7 @@ export function criarGraos() {
     soltarDesgastados(anterior, nave, inclinacao) {
       const posicionar = criarProjecao(nave, inclinacao);
       graos.forEach((grao) => {
+        if (grao.estado !== PRESO) return;
         const momento = momentoDeSoltar(grao, nave.desgaste);
         if (momento > anterior && momento <= nave.desgaste.quanto) soltar(grao, nave, posicionar);
       });

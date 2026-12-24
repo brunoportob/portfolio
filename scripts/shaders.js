@@ -182,6 +182,11 @@ export const SHADER_DO_GRAO = `
     return length(max(fora, 0.0)) + min(max(fora.x, max(fora.y, fora.z)), 0.0);
   }
 
+  // Os módulos se afastam do anel conforme a nave se despedaça, cada um a seu tanto
+  float folgaDoModulo(float numero) {
+    return uDesgaste.z * (0.12 + 0.4 * hash(vec2(mod(numero + 12.0, 12.0), 5.0)));
+  }
+
   // Nave em anel: doze módulos em volta de um eixo, com a cabine no centro.
   // Medidas em raios do anel; o eixo da nave é o z.
   float distanciaAteNave(vec3 ponto) {
@@ -189,12 +194,12 @@ export const SHADER_DO_GRAO = `
     float angulo = atan(ponto.y, ponto.x);
     float numero = floor(angulo / SETOR + 0.5);
     float anguloNoSetor = angulo - numero * SETOR;
-    vec3 noModulo = vec3(raio * cos(anguloNoSetor) - 1.0, raio * sin(anguloNoSetor), ponto.z);
+    vec3 noModulo = vec3(raio * cos(anguloNoSetor) - 1.0 - folgaDoModulo(numero), raio * sin(anguloNoSetor), ponto.z);
 
     // Um módulo a cada três é o do motor, mais alto que os outros
     float temMotor = 1.0 - step(0.5, mod(numero + 12.0, 3.0));
     float modulos = distanciaAteCaixa(noModulo, vec3(0.13 + 0.05 * temMotor, 0.17, 0.17 + 0.07 * temMotor));
-    float aro = length(vec2(raio - 1.0, ponto.z)) - 0.055;
+    float aro = length(vec2(raio - 1.0, ponto.z)) - 0.055 * (1.0 - uDesgaste.z);
 
     float corredor = distanciaAteCaixa(ponto, vec3(1.0, 0.04, 0.04));
     float cabine = distanciaAteCaixa(ponto, vec3(0.27, 0.12, 0.15));
@@ -240,7 +245,7 @@ export const SHADER_DO_GRAO = `
   // x: luz da nave; y: quanto ela tapa o que está atrás
   vec2 nave(vec2 afastamento) {
     vec2 noAnel = afastamento / RAIO_DA_NAVE;
-    if (uPresencaDaNave < 0.01 || length(noAnel) > 1.6) return vec2(0.0);
+    if (uPresencaDaNave < 0.01 || length(noAnel) > 1.9) return vec2(0.0);
 
     // Anda em linha reta da frente para o fundo até encostar na nave
     vec3 ponto = vec3(noAnel, 1.4);
@@ -253,7 +258,10 @@ export const SHADER_DO_GRAO = `
     }
 
     // Um contorno vazio separa a nave do disco do buraco negro
-    float silhueta = (1.0 - smoothstep(0.1, 0.2, maisPerto)) * (1.0 - uDesgaste.z);
+    // e some junto com a parte que já se despedaçou
+    float resistencia = 0.5 - 0.35 * dot(paraOEixoDaNave(vec3(noAnel, 0.0)).xy, uDesgaste.xy);
+    float contorno = smoothstep(-0.1, 0.2, resistencia - uDesgaste.z);
+    float silhueta = (1.0 - smoothstep(0.1, 0.2, maisPerto)) * contorno;
     float luz = 0.0;
     if (maisPerto < 0.02) {
       vec3 superficie = superficieDaNave(ponto);
@@ -355,11 +363,16 @@ export const SHADERS_DOS_SOLTOS = {
     }
   `,
   fragmento: `
-    precision mediump float;
-    uniform float uTema; // 0 escuro, 1 claro
+    precision highp float;
+    uniform float uTema;   // 0 escuro, 1 claro
+    uniform vec2  uColuna; // px: centro e metade da largura da coluna de texto
 
     void main() {
-      gl_FragColor = vec4(mix(vec3(1.0), vec3(0.0), uTema), 1.0);
+      // Atrás do texto ficam apagados, para a leitura não sofrer
+      float foraDaColuna = smoothstep(-20.0, 60.0, abs(gl_FragCoord.x - uColuna.x) - uColuna.y);
+      float escuro = mix(0.24, 1.0, foraDaColuna);
+      float claro = mix(0.80, 0.0, foraDaColuna);
+      gl_FragColor = vec4(vec3(mix(escuro, claro, uTema)), 1.0);
     }
   `,
 };

@@ -1,20 +1,24 @@
-// A nave que segue o mouse. Perto demais do buraco negro ela é puxada e se
-// desmancha em grãos, que escorrem para dentro dele. Depois os grãos saem à
+// A nave que segue o mouse. Quanto mais perto do buraco negro, mais ela treme e se
+// despedaça em grãos, que escorrem para dentro dele; perto demais, é engolida. Depois os grãos saem à
 // esquerda do texto, esticados, e remontam a nave. Posições em px, com o y para baixo.
 
 import { criarGraos } from "./graos.js";
 
-const RAPIDEZ = { seguir: 5, presenca: 6, tombo: 6 }; // maior = responde mais depressa
-const GIRO = 0.45; // radianos por segundo
+const RAPIDEZ = { seguir: 5, presenca: 6, tombo: 6, desgaste: 4 }; // maior = responde mais depressa
+const GIRO = { longe: 0.45, perto: 1.5 }; // radianos por segundo
 
 // Pose em radianos: parada, a nave já aparece de lado; em movimento, tomba para onde vai
 const POSE = { horizontal: -0.45, vertical: 0.5 };
 const TOMBO = { porPixel: 0.004, maximo: 0.55 };
 
 // Distâncias até o centro do buraco negro, em relação ao tamanho dele na tela
-const GRAVIDADE = { alcance: 0.42, captura: 0.2, puxao: 0.45, esticamento: 0.35 };
+// (`soltura`: o quanto o mouse se afasta para a nave voltar a segui-lo)
+const GRAVIDADE = { alcance: 0.62, soltura: 0.42, captura: 0.2, puxao: 0.45, esticamento: 0.35 };
 
-const POEIRA_POR_SEGUNDO = 260; // grãos que a nave perde na borda da sombra, antes de cair
+// Na borda da sombra, antes de cair
+const POEIRA_POR_SEGUNDO = 3200; // grãos
+const DESGASTE_ANTES_DA_QUEDA = 0.55; // 0 inteira, 1 desmanchada
+const TREMOR = { amplitude: 0.13, horizontal: 31, vertical: 23 }; // radianos e radianos por segundo
 
 const SOBRA_DE_GRAOS = 0.05; // os últimos, mais lentos, não seguram a volta
 
@@ -55,14 +59,20 @@ export function criarNave({ aoAtravessar }) {
     presenca: 0,
     escala: 1,
     giro: 0,
+    forca: 0, // da gravidade: 0 longe do buraco negro, 1 sendo engolida
     desgaste: INTEIRA, // quanto: 0 inteira, 1 desmanchada; lado: por onde começa
     tombo: { horizontal: 0, vertical: 0 },
     esticamento: SEM_ESTICAMENTO,
   };
   const graos = criarGraos();
-  const inclinacao = () => [POSE.horizontal + nave.tombo.horizontal, POSE.vertical + nave.tombo.vertical];
+  const tremer = (frequencia) => TREMOR.amplitude * nave.forca ** 2 * Math.sin(tempoTotal * frequencia);
+  const inclinacao = () => [
+    POSE.horizontal + nave.tombo.horizontal + tremer(TREMOR.horizontal),
+    POSE.vertical + nave.tombo.vertical + tremer(TREMOR.vertical),
+  ];
   let etapa = voar;
   let tempoNaEtapa = 0;
+  let tempoTotal = 0;
   let inicioDaQueda;
 
   function mudarPara(novaEtapa) {
@@ -90,10 +100,9 @@ export function criarNave({ aoAtravessar }) {
     const estavaEscondida = nave.presenca < 0.01;
     if (estavaEscondida && mouse.presente) Object.assign(nave, { x: mouse.x, y: mouse.y });
     nave.presenca = aproximar(nave.presenca, mouse.presente ? 1 : 0, RAPIDEZ.presenca, segundos);
-    nave.giro += GIRO * segundos;
 
     if (!buracoNegro.aoLadoDoTexto) {
-      nave.esticamento = SEM_ESTICAMENTO;
+      Object.assign(nave, { esticamento: SEM_ESTICAMENTO, desgaste: INTEIRA, forca: 0 });
       irAte(mouse, segundos);
       return;
     }
@@ -105,15 +114,19 @@ export function criarNave({ aoAtravessar }) {
     );
 
     const { distancia, angulo } = emRelacaoAoCentro(nave, buracoNegro);
-    const forca = forcaDaGravidade(distancia, buracoNegro);
+    const forca = mouse.presente ? forcaDaGravidade(distancia, buracoNegro) : 0;
     const paraFora = { x: Math.cos(angulo), y: Math.sin(angulo) };
     nave.esticamento = { direcao: paraFora, quanto: 1 + GRAVIDADE.esticamento * forca };
+    nave.forca = forca;
+    nave.desgaste = {
+      lado: ladoVoltadoPara(paraFora),
+      quanto: aproximar(nave.desgaste.quanto, DESGASTE_ANTES_DA_QUEDA * forca, RAPIDEZ.desgaste, segundos),
+    };
+    graos.soltarPoeira(POEIRA_POR_SEGUNDO * Math.sqrt(forca) * segundos, nave, inclinacao());
     if (!mouse.presente) return;
 
-    graos.soltarPoeira(POEIRA_POR_SEGUNDO * forca * segundos, nave, inclinacao());
     if (distancia < GRAVIDADE.captura * buracoNegro.tamanho) {
-      inicioDaQueda = { distancia, angulo, esticamento: nave.esticamento.quanto };
-      nave.desgaste = { lado: ladoVoltadoPara(paraFora), quanto: 0 };
+      inicioDaQueda = { distancia, angulo, esticamento: nave.esticamento.quanto, desgaste: nave.desgaste.quanto };
       mudarPara(desmanchar);
     }
   }
@@ -137,9 +150,9 @@ export function criarNave({ aoAtravessar }) {
       direcao,
       quanto: misturar(inicioDaQueda.esticamento, QUEDA.esticamento, progresso),
     };
-    nave.desgaste = { ...nave.desgaste, quanto: progresso };
+    nave.desgaste = { ...nave.desgaste, quanto: misturar(inicioDaQueda.desgaste, 1, progresso) };
     nave.presenca = 1;
-    nave.giro += GIRO * segundos;
+    nave.forca = 1;
     tombarPara(0, 0, segundos);
     graos.soltarDesgastados(desgasteAnterior, nave, inclinacao());
 
@@ -155,6 +168,7 @@ export function criarNave({ aoAtravessar }) {
   }
 
   function sumir(segundos, { saida }) {
+    nave.forca = 0;
     if (tempoNaEtapa < DURACAO_S.sumico) return;
     aoAtravessar(saida);
     mudarPara(voltar);
@@ -176,7 +190,6 @@ export function criarNave({ aoAtravessar }) {
 
     Object.assign(nave, poseNaVolta(progresso, saida), { presenca: 1 });
     nave.desgaste = { ...INTEIRA, quanto: 1 - transicaoSuave(inicio, fim, progresso) };
-    nave.giro += GIRO * segundos;
     graos.remontar(progresso, nave, inclinacao(), (doGrao) => poseNaVolta(doGrao, saida));
 
     if (progresso === 1) {
@@ -187,10 +200,9 @@ export function criarNave({ aoAtravessar }) {
 
   // Fica à esquerda até o mouse se afastar do buraco negro; senão, cairia de novo sem parar
   function esperar(segundos, { mouse, buracoNegro, saida }) {
-    nave.giro += GIRO * segundos;
     irAte(saida, segundos);
     const { distancia } = emRelacaoAoCentro(mouse, buracoNegro);
-    if (!mouse.presente || distancia > GRAVIDADE.alcance * buracoNegro.tamanho) mudarPara(voar);
+    if (!mouse.presente || distancia > GRAVIDADE.soltura * buracoNegro.tamanho) mudarPara(voar);
   }
 
   return {
@@ -199,6 +211,8 @@ export function criarNave({ aoAtravessar }) {
     graosSoltos: graos.soltos,
     atualizar(segundos, ambiente) {
       tempoNaEtapa += segundos;
+      tempoTotal += segundos;
+      nave.giro += misturar(GIRO.longe, GIRO.perto, nave.forca) * segundos;
       etapa(segundos, ambiente);
       const { buracoNegro } = ambiente;
       graos.cair(segundos, buracoNegro, GRAVIDADE.captura * buracoNegro.tamanho);
