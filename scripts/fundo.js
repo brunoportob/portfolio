@@ -1,5 +1,5 @@
 // Fundo animado em WebGL: um buraco negro granulado que reage ao mouse, aos
-// cliques e à rolagem, com uma nave em anel que segue o mouse. Na troca de tema, a
+// cliques e à rolagem, com a nave Jangada, que segue o mouse. Na troca de tema, a
 // nova cor se espalha pela tela num "dissolver" granulado.
 
 import { criarInteracao } from "./interacao.js";

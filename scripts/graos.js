@@ -7,8 +7,6 @@ import { entrarEmOrbita, orbitar, sumiuNoHorizonte } from "./orbita.js";
 import { RAIO_DA_NAVE } from "./shaders.js";
 
 const QUANTIDADE = 12000;
-const MODULOS = 12;
-const PARTE_NO_CENTRO = 0.16; // dos grãos: cabine e corredor
 const PARTE_GRAUDA = 0.85; // dos grãos: têm 2 px em vez de 1
 const RITMO = { minimo: 0.8, maximo: 1.25 }; // da descida até o horizonte
 const PRESO = 0;
@@ -21,22 +19,49 @@ const POEIRA_NA_VOLTA = 80; // px de espalhamento no começo
 
 const entre = (minimo, maximo) => minimo + Math.random() * (maximo - minimo);
 
-// Um ponto qualquer da nave, em raios do anel (as medidas são as do shader)
-function sortearPonto() {
-  if (Math.random() < PARTE_NO_CENTRO) {
-    const naCabine = Math.random() < 0.6;
-    return naCabine
-      ? { x: entre(-0.27, 0.27), y: entre(-0.3, 0.3), z: entre(-0.1, 0.1) }
-      : { x: entre(-1, 1), y: entre(-0.04, 0.04), z: 0 };
-  }
-  const angulo = (Math.floor(Math.random() * MODULOS) / MODULOS) * 2 * Math.PI;
-  const distancia = 1 + entre(-0.15, 0.15);
-  const lateral = entre(-0.17, 0.17);
+const umDosLados = () => (Math.random() < 0.5 ? -1 : 1);
+
+// Um ponto qualquer dentro de uma caixa
+const naCaixa = (x, y, z) => ({ x: entre(...x), y: entre(...y), z: entre(...z) });
+
+function noRadiador() {
+  const x = -0.92 + 0.72 * Math.sqrt(Math.random()); // mais grãos onde a asa é mais larga
+  const largura = 0.13 + 0.62 * (x + 0.92);
+  return { x, y: umDosLados() * entre(0.07, largura), z: 0 };
+}
+
+function noTanque() {
+  const angulo = entre(0, 2 * Math.PI);
+  const distancia = 0.115 * Math.sqrt(Math.random());
   return {
-    x: Math.cos(angulo) * distancia - Math.sin(angulo) * lateral,
-    y: Math.sin(angulo) * distancia + Math.cos(angulo) * lateral,
-    z: entre(-0.18, 0.18),
+    x: 0.36 + umDosLados() * 0.13 + Math.cos(angulo) * distancia,
+    y: umDosLados() * 0.17 + Math.sin(angulo) * distancia,
+    z: entre(-0.08, 0.08),
   };
+}
+
+function noMotor() {
+  const { x, y, z } = naCaixa([0.045, 0.195], [0.47, 0.57], [-0.09, 0.09]);
+  return { x, y: umDosLados() * y, z };
+}
+
+// As partes da nave e que fração dos grãos fica em cada uma. As medidas são as do shader.
+const PARTES = [
+  { fracao: 0.36, sortear: noRadiador },
+  { fracao: 0.26, sortear: () => naCaixa([0.88, 1.16], [-0.42, 0.42], [-0.12, 0.12]) }, // habitat
+  { fracao: 0.04, sortear: () => naCaixa([1.15, 1.29], [-0.08, 0.08], [-0.08, 0.08]) }, // comando
+  { fracao: 0.09, sortear: () => naCaixa([-1.27, -0.96], [-0.08, 0.08], [-0.07, 0.07]) }, // reator
+  { fracao: 0.11, sortear: noTanque },
+  { fracao: 0.05, sortear: noMotor },
+  { fracao: 0.02, sortear: () => naCaixa([0.1, 0.14], [-0.5, 0.5], [0, 0]) }, // braço dos motores
+  { fracao: 0.07, sortear: () => naCaixa([-1, 1], [-0.07, 0.07], [0, 0]) }, // treliça
+];
+
+// Um ponto qualquer da nave, em meios comprimentos da treliça
+function sortearPonto() {
+  let sorteio = Math.random();
+  const parte = PARTES.find(({ fracao }) => (sorteio -= fracao) < 0) ?? PARTES[0];
+  return parte.sortear();
 }
 
 function criarGrao() {

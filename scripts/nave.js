@@ -1,4 +1,4 @@
-// A nave que segue o mouse. Quanto mais perto do buraco negro, mais a maré a estica e
+// A Jangada, a nave que segue o mouse. Quanto mais perto do buraco negro, mais a maré a estica e
 // arranca grãos dela, que entram em órbita. Perto demais, ela mesma entra em órbita e
 // se desmancha num anel, que se apaga no horizonte. Depois os grãos saem à
 // esquerda do texto, esticados, e remontam a nave. Posições em px, com o y para baixo.
