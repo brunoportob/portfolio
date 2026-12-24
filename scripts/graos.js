@@ -24,52 +24,48 @@ const umDosLados = () => (Math.random() < 0.5 ? -1 : 1);
 // Um ponto qualquer dentro de uma caixa
 const naCaixa = (x, y, z) => ({ x: entre(...x), y: entre(...y), z: entre(...z) });
 
-function noRadiador() {
-  const x = -0.92 + 0.72 * Math.sqrt(Math.random()); // mais grãos onde a asa é mais larga
-  const largura = 0.13 + 0.62 * (x + 0.92);
-  return { x, y: umDosLados() * entre(0.07, largura), z: 0 };
+// Um ponto qualquer dentro de um círculo
+function noCirculo(raio) {
+  const angulo = entre(0, 2 * Math.PI);
+  const distancia = raio * Math.sqrt(Math.random());
+  return { x: Math.cos(angulo) * distancia, y: Math.sin(angulo) * distancia };
 }
 
-function noTanque() {
-  const angulo = entre(0, 2 * Math.PI);
-  const distancia = 0.115 * Math.sqrt(Math.random());
+// Cada braço aponta para um lado, a um terço de volta do anterior
+function noBraco(numero, { x, y, z }) {
+  const angulo = (numero * 2 * Math.PI) / 3;
   return {
-    x: -0.05 + Math.cos(angulo) * distancia,
-    y: umDosLados() * 0.175 + Math.sin(angulo) * distancia,
-    z: entre(-0.08, 0.08),
+    x: Math.cos(angulo) * x - Math.sin(angulo) * y,
+    y: Math.sin(angulo) * x + Math.cos(angulo) * y,
+    z,
   };
 }
 
-function naCarga() {
-  const lado = umDosLados();
-  const naFileiraDeDentro = Math.random() < 0.6;
-  if (naFileiraDeDentro) return naCaixa([0.255, 0.785], [lado * 0.09, lado * 0.24], [-0.09, 0.09]);
-  // A de fora é mais curta do lado do módulo de pouso
-  const comprimento = lado > 0 ? [0.255, 0.505] : [0.395, 0.785];
-  return naCaixa(comprimento, [lado * 0.26, lado * 0.41], [-0.09, 0.09]);
+const naMoradia = () => noBraco(0, naCaixa([0.83, 1.17], [-0.42, 0.42], [-0.13, 0.13]));
+
+function naEstufa() {
+  const { x, y } = noCirculo(0.3);
+  return noBraco(1, { x: 1.16 - Math.abs(x), y, z: entre(-0.15, 0.15) });
 }
 
-function noMotor() {
-  const { x, y, z } = naCaixa([0.045, 0.195], [0.47, 0.57], [-0.09, 0.09]);
-  return { x, y: umDosLados() * y, z };
+function nosTanques() {
+  const { x, y } = noCirculo(0.15);
+  return noBraco(2, { x: 1 + umDosLados() * 0.155 + x, y: umDosLados() * 0.155 + y, z: entre(-0.1, 0.1) });
 }
+
+const naTrelica = () => noBraco(Math.floor(Math.random() * 3), naCaixa([0.1, 0.9], [-0.08, 0.08], [-0.03, 0.03]));
+const noEixo = () => ({ ...noCirculo(0.13), z: entre(-0.78, 0.8) });
 
 // As partes da nave e que fração dos grãos fica em cada uma. As medidas são as do shader.
 const PARTES = [
-  { fracao: 0.28, sortear: noRadiador },
-  { fracao: 0.26, sortear: naCarga },
-  { fracao: 0.2, sortear: () => naCaixa([0.9, 1.14], [-0.52, 0.52], [-0.1, 0.1]) }, // habitat
-  { fracao: 0.03, sortear: () => naCaixa([1.13, 1.28], [-0.07, 0.07], [-0.07, 0.07]) }, // comando
-  { fracao: 0.02, sortear: () => naCaixa([0.93, 1.11], [-0.81, -0.63], [0, 0]) }, // antena
-  { fracao: 0.03, sortear: () => naCaixa([0.58, 0.74], [0.26, 0.45], [-0.07, 0.07]) }, // módulo de pouso
-  { fracao: 0.05, sortear: () => naCaixa([-1.27, -0.96], [-0.08, 0.08], [-0.07, 0.07]) }, // reator
-  { fracao: 0.05, sortear: noTanque },
-  { fracao: 0.03, sortear: noMotor },
-  { fracao: 0.01, sortear: () => naCaixa([0.1, 0.14], [-0.5, 0.5], [0, 0]) }, // braço dos motores
-  { fracao: 0.04, sortear: () => naCaixa([-1, 1], [-0.07, 0.07], [0, 0]) }, // treliça
+  { fracao: 0.27, sortear: naMoradia },
+  { fracao: 0.2, sortear: naEstufa },
+  { fracao: 0.23, sortear: nosTanques },
+  { fracao: 0.15, sortear: naTrelica },
+  { fracao: 0.15, sortear: noEixo },
 ];
 
-// Um ponto qualquer da nave, em meios comprimentos da treliça
+// Um ponto qualquer da nave, em comprimentos do braço
 function sortearPonto() {
   let sorteio = Math.random();
   const parte = PARTES.find(({ fracao }) => (sorteio -= fracao) < 0) ?? PARTES[0];

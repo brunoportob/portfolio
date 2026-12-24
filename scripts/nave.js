@@ -1,4 +1,4 @@
-// A Jangada, a nave que segue o mouse. Quanto mais perto do buraco negro, mais a maré a estica e
+// O Cata-vento, a nave que segue o mouse. Quanto mais perto do buraco negro, mais a maré a estica e
 // arranca grãos dela, que entram em órbita. Perto demais, ela mesma entra em órbita e
 // se desmancha num anel, que se apaga no horizonte. Depois os grãos saem à
 // esquerda do texto, esticados, e remontam a nave. Posições em px, com o y para baixo.
@@ -7,7 +7,7 @@ import { criarGraos } from "./graos.js";
 import { criarLente, entrarEmOrbita, orbitar } from "./orbita.js";
 
 const RAPIDEZ = { seguir: 5, presenca: 6, tombo: 6, desgaste: 4 }; // maior = responde mais depressa
-const GIRO = 0.28; // radianos por segundo
+const GIRO = 0.4; // radianos por segundo
 
 // Pose em radianos: parada, a nave já aparece de lado; em movimento, tomba para onde vai
 const POSE = { horizontal: -0.45, vertical: 0.5 };
