@@ -9,6 +9,7 @@
   --hover: rgba(0, 0, 0, .04);
   --surface: rgba(246, 246, 246, .82);
   --footer: #ececec;
+  --barra: url("/images/barra-claro.svg");
 }
 
 [data-theme="dark"] {
@@ -19,6 +20,7 @@
   --hover: rgba(255, 255, 255, .05);
   --surface: rgba(10, 10, 10, .78);
   --footer: #141414;
+  --barra: url("/images/barra-escuro.svg");
 }
 
 :root {
@@ -43,6 +45,18 @@ body {
   line-height: 1.6;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Barra de rolagem: feita de grãos, como o fundo */
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--barra) repeat-y center top; }
+::-webkit-scrollbar-thumb:is(:hover, :active) {
+  background: linear-gradient(var(--text), var(--text)) center / 4px 100% no-repeat, var(--barra) repeat-y center top;
+}
+/* O Firefox só aceita trocar as cores */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--muted) var(--bg); }
 }
 
 /* Fundo animado */
