@@ -1,10 +1,10 @@
-// Formulário de contato: guarda o pedido no Supabase e oferece continuar pelo WhatsApp.
+// Formulário de contato: guarda o pedido no Supabase (projeto Yggdrasil, schema portfolio) e oferece continuar pelo WhatsApp.
 // Sem a chave, ou se o envio falhar, a mensagem segue pronta para o WhatsApp.
 
 import { traduzir } from "./idioma.js";
 
 const SUPABASE = {
-  url: "https://oexfvcdaxgzikbgdcyow.supabase.co",
+  url: "https://jwegvpwltsvrldzfhrwh.supabase.co",
   // Chave publicável (sb_publishable_...), que pode ficar no site. A secreta nunca entra aqui.
   chave: "",
 };
@@ -24,7 +24,7 @@ function linkComMensagem({ nome, empresa, telefone, email, mensagem }, tipo) {
 async function guardar(pedido) {
   const resposta = await fetch(`${SUPABASE.url}/rest/v1/contatos`, {
     method: "POST",
-    headers: { apikey: SUPABASE.chave, "Content-Type": "application/json", Prefer: "return=minimal" },
+    headers: { apikey: SUPABASE.chave, "Content-Type": "application/json", "Content-Profile": "portfolio", Prefer: "return=minimal" },
     body: JSON.stringify({ ...pedido, empresa: pedido.empresa || null, idioma: document.documentElement.lang }),
   });
   if (!resposta.ok) throw new Error(`O Supabase respondeu ${resposta.status}`);
