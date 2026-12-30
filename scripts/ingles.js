@@ -10,8 +10,8 @@ export const INGLES = new Map([
   // Cabeçalho
   ["Bruno Porto · Desenvolvedor Full Stack", "Bruno Porto · Full Stack Developer"],
   [
-    "Software sob medida para empresas: sistemas web, aplicativos, sites e integrações com IA, do modelo de dados à implantação. Bruno Porto, desenvolvedor full stack em Resende - RJ.",
-    "Custom software for companies: web systems, mobile apps, websites and AI integrations, from data model to rollout. Bruno Porto, full stack developer in Resende, Brazil.",
+    "Portfólio de Bruno Porto, desenvolvedor full stack em Resende - RJ: sistemas web, aplicativos, sites e integrações com IA.",
+    "Portfolio of Bruno Porto, full stack developer in Resende, Brazil: web systems, mobile apps, websites and AI integrations.",
   ],
   ["Projetos", "Projects"],
   ["Contato", "Contact"],
@@ -105,15 +105,17 @@ export const INGLES = new Map([
 
   // Página inicial: serviços, forma de trabalho e formulário
   ["Serviços", "Services"],
-  ["Software sob medida para empresas que cresceram além das planilhas", "Custom software for companies that have outgrown spreadsheets"],
-  ["Projeto e desenvolvo", "I design and build"],
+  ["Desenvolvedor Full Stack · Resende - RJ", "Full Stack Developer · Resende, Brazil"],
+  ["Olá, sou Bruno Porto", "Hi, I'm Bruno Porto"],
+  ["Desenvolvo", "I build"],
   ["sistemas web, aplicativos, sites e integrações com IA", "web systems, mobile apps, websites and AI integrations"],
   [
-    "que organizam a operação, reduzem o trabalho repetido e registram cada decisão. Do modelo de dados à implantação, você trata direto com quem constrói.",
-    "that organize operations, cut repetitive work and record every decision. From data model to rollout, you deal directly with the person building it.",
+    ", do modelo de dados à interface e à publicação. Aqui estão os projetos que já construí, de sistemas que substituíram planilhas a conectores que ligam o Claude às ferramentas do dia a dia.",
+    ", from data model to interface and deployment. Here are the projects I have built, from systems that replaced spreadsheets to connectors that link Claude to everyday tools.",
   ],
   ["Solicitar orçamento", "Request a quote"],
-  ["Conhecer os projetos", "Explore the projects"],
+  ["Ver projetos", "View projects"],
+  ["Entrar em contato", "Get in touch"],
   ["Especialidades", "Expertise"],
   ["Sistemas web", "Web systems"],
   ["Requisições, aprovações, horas e acessos em um fluxo único, com regras claras e histórico de cada decisão.", "Requests, approvals, hours and access in a single flow, with clear rules and a history of every decision."],
