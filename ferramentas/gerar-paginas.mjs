@@ -181,7 +181,7 @@ ${secoesDoProjeto(projeto)}
 
     <section class="block ask">
       <h2>Quer saber mais sobre este projeto?</h2>
-      <p>Me chame para conversar sobre como ele foi feito.</p>
+      <p>Me chame no WhatsApp e eu conto como ele foi feito.</p>
       <a class="cta" href="${linksParaConversar(projeto)[0]}" target="_blank" rel="noopener">Falar no WhatsApp</a>
     </section>
 
