@@ -1,4 +1,4 @@
-// Formulário de contato: guarda o pedido no Supabase (projeto Yggdrasil, schema portfolio) e oferece continuar pelo WhatsApp.
+// Formulário de contato: guarda a mensagem no Supabase (projeto Yggdrasil, schema portfolio) e oferece continuar pelo WhatsApp.
 // Sem a chave, ou se o envio falhar, a mensagem segue pronta para o WhatsApp.
 
 import { traduzir } from "./idioma.js";
@@ -10,14 +10,13 @@ const SUPABASE = {
 };
 const WHATSAPP = "https://wa.me/5524998543878?text=";
 
-function linkComMensagem({ nome, empresa, telefone, email, mensagem }, tipo) {
+function linkComMensagem({ nome, telefone, email, mensagem }, assunto) {
   const dados = [
-    ["Empresa", empresa],
     ["WhatsApp", telefone],
     ["E-mail", email],
-    ["Tipo de projeto", tipo],
+    ["Assunto", assunto],
   ];
-  const linhas = dados.filter(([, valor]) => valor).map(([rotulo, valor]) => `${traduzir(rotulo)}: ${valor}`);
+  const linhas = dados.map(([rotulo, valor]) => `${traduzir(rotulo)}: ${valor}`);
   return WHATSAPP + encodeURIComponent(`${traduzir("Olá, Bruno! Meu nome é")} ${nome}.\n${linhas.join("\n")}\n\n${mensagem}`);
 }
 
@@ -25,7 +24,7 @@ async function guardar(pedido) {
   const resposta = await fetch(`${SUPABASE.url}/rest/v1/contatos`, {
     method: "POST",
     headers: { apikey: SUPABASE.chave, "Content-Type": "application/json", "Content-Profile": "portfolio", Prefer: "return=minimal" },
-    body: JSON.stringify({ ...pedido, empresa: pedido.empresa || null, idioma: document.documentElement.lang }),
+    body: JSON.stringify({ ...pedido, idioma: document.documentElement.lang }),
   });
   if (!resposta.ok) throw new Error(`O Supabase respondeu ${resposta.status}`);
 }
@@ -36,18 +35,18 @@ export function iniciarContato() {
   const aviso = formulario.querySelector(".form-status");
   if (SUPABASE.chave) formulario.querySelector(".via-whatsapp").remove();
 
-  const qualProjeto = document.getElementById("qual-projeto");
-  const campoOutro = qualProjeto.querySelector("input");
+  const qualAssunto = document.getElementById("qual-assunto");
+  const campoOutro = qualAssunto.querySelector("input");
   const opcaoMarcada = () => formulario.querySelector("[name=assunto]:checked");
 
   // O campo "Qual?" só existe para quem marca "Outro"; desativado, não é exigido nem enviado
   function mostrarCampoOutro() {
     const ehOutro = opcaoMarcada()?.value === "outro";
-    qualProjeto.hidden = !ehOutro;
+    qualAssunto.hidden = !ehOutro;
     campoOutro.disabled = !ehOutro;
   }
 
-  function aoEscolherTipo({ target }) {
+  function aoEscolherAssunto({ target }) {
     if (target.name !== "assunto") return;
     mostrarCampoOutro();
     if (target.value === "outro") campoOutro.focus();
@@ -78,7 +77,7 @@ export function iniciarContato() {
       await guardar(pedido);
       formulario.reset();
       mostrarCampoOutro();
-      avisar("Solicitação recebida. Vou analisar e responder. É urgente?", endereco);
+      avisar("Mensagem recebida. Vou ler e responder.", endereco);
     } catch (erro) {
       console.error(erro);
       avisar("Não consegui registrar agora, mas a mensagem está pronta.", endereco);
@@ -87,7 +86,7 @@ export function iniciarContato() {
     }
   }
 
-  formulario.addEventListener("change", aoEscolherTipo);
+  formulario.addEventListener("change", aoEscolherAssunto);
   formulario.addEventListener("submit", enviar);
   formulario.hidden = false;
 }
