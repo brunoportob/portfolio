@@ -531,20 +531,23 @@ button.over-image:disabled { opacity: .35; cursor: default; }
 .intro-stack { margin-top: 56px; }
 .intro-stack h2 { margin-bottom: 12px; }
 
-/* Stack: nomes passando sem parar (scripts/faixa.js); sem movimento, quebram em linhas */
+/* Stack: nomes passando sem parar. O movimento não espera o JavaScript, para a lista não
+   aparecer em linhas e depois pular; scripts/faixa.js só completa a volta.
+   Para quem prefere menos movimento, a lista fica parada, em linhas. */
 .marquee-items { display: flex; flex-wrap: wrap; gap: 20px 40px; list-style: none; }
 .marquee li { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; transition: color .15s; }
 .marquee li:hover { color: var(--text); }
 .marquee li, .techs li { cursor: default; }
 
 /* Com o mouse em cima, o ícone ganha a cor da marca. As marcas em preto e branco
-   (Next.js, Vercel, shadcn/ui, Expo, MCP) e o pfSense ficam na cor do texto. */
+   (Next.js, Vercel, shadcn/ui, Expo, MCP) e o pfSense ficam na cor do texto.
+   --brand-2 é a segunda cor do desenho, como as letras brancas do TypeScript. */
 :is(.marquee, .techs) .icon { transition: color .15s; }
 :is(.marquee, .techs) li:hover .icon { color: var(--brand, var(--text)); }
 .icon:has([href$="#react"]) { --brand: #61dafb; }
-.icon:has([href$="#typescript"]) { --brand: #3178c6; }
-.icon:has([href$="#javascript"]) { --brand: #f7df1e; }
-.icon:has([href$="#vite"]) { --brand: #646cff; }
+li:hover > .icon:has([href$="#typescript"]) { --brand: #3178c6; --brand-2: #fff; }
+li:hover > .icon:has([href$="#javascript"]) { --brand: #f7df1e; --brand-2: #000; }
+li:hover > .icon:has([href$="#vite"]) { --brand: #646cff; --brand-2: #ffd62e; }
 .icon:has([href$="#tailwind"]) { --brand: #06b6d4; }
 .icon:has([href$="#query"]) { --brand: #ff4154; }
 .icon:has([href$="#supabase"]) { --brand: #3fcf8e; }
@@ -553,30 +556,33 @@ button.over-image:disabled { opacity: .35; cursor: default; }
 .icon:has([href$="#nodejs"]) { --brand: #5fa04e; }
 .icon:has([href$="#claude"]) { --brand: #d97757; }
 .icon:has([href$="#electron"]) { --brand: #47848f; }
-.icon:has([href$="#html"]) { --brand: #e34f26; }
+[data-theme="dark"] .icon:has([href$="#electron"]) { --brand: #9feaf9; }
+li:hover > .icon:has([href$="#html"]) { --brand: #e34f26; --brand-2: #fff; }
 .icon:has([href$="#pwa"]) { --brand: #5a0fc8; }
 .icon:has([href$="#motion"]) { --brand: #0055ff; }
 .icon:has([href$="#formspree"]) { --brand: #e5122e; }
-.icon:has([href$="#unifi"]) { --brand: #0559c9; }
-.icon:has([href$="#git"]) { --brand: #f03c2e; }
+.icon:has([href$="#unifi"]) { --brand: #006fff; }
+li:hover > .icon:has([href$="#git"]) { --brand: #f03c2e; --brand-2: #fff; }
 .icon:has([href$="#animejs"]) { --brand: #ff4b4b; }
 li:hover > .icon:has([href$="#microsoft"]) { --ms-red: #f25022; --ms-green: #7fba00; --ms-blue: #00a4ef; --ms-yellow: #ffb900; }
 .marquee .icon { width: 28px; height: 28px; }
-.marquee.moving {
-  display: flex;
-  width: min(1032px, 100vw - 48px);
-  margin-left: 50%;
-  padding: 12px 0;
-  overflow: hidden;
-  transform: translateX(-50%);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+@media (prefers-reduced-motion: no-preference) {
+  .marquee {
+    display: flex;
+    width: min(1032px, 100vw - 48px);
+    margin-left: 50%;
+    padding: 12px 0;
+    overflow: hidden;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+  /* O espaço depois do último item faz a emenda entre as duas cópias */
+  .marquee-items { flex: none; flex-wrap: nowrap; gap: 64px; padding-right: 64px; animation: passar 80s linear infinite; }
+  .marquee:hover .marquee-items,
+  .engolindo .marquee-items { animation-play-state: paused; }
+  @keyframes passar { to { transform: translateX(-100%); } }
 }
-/* O espaço depois do último item faz a emenda entre as duas cópias */
-.moving .marquee-items { flex: none; flex-wrap: nowrap; gap: 64px; padding-right: 64px; animation: passar 80s linear infinite; }
-.marquee:hover .marquee-items,
-.engolindo .marquee-items { animation-play-state: paused; }
-@keyframes passar { to { transform: translateX(-100%); } }
 
 /* Contato: chamada e contatos diretos lado a lado, formulário embaixo na largura toda */
 .contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; }
@@ -607,6 +613,10 @@ li:hover > .icon:has([href$="#microsoft"]) { --ms-red: #f25022; --ms-green: #7fb
 .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--mono); font-size: 12px; }
 .footer-links a { transition: color .15s; }
 .footer-links a:hover { color: var(--text); }
+
+@media (max-width: 719.98px) and (prefers-reduced-motion: no-preference) {
+  .marquee-items { gap: 44px; padding-right: 44px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -658,5 +668,4 @@ li:hover > .icon:has([href$="#microsoft"]) { --ms-red: #f25022; --ms-green: #7fb
   .contact li { grid-template-columns: 1fr; gap: 0; }
   .marquee li { font-size: 17px; gap: 10px; }
   .marquee .icon { width: 24px; height: 24px; }
-  .moving .marquee-items { gap: 44px; padding-right: 44px; }
 }
