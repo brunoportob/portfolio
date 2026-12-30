@@ -10,7 +10,7 @@ const RAIZ = new URL("../", import.meta.url);
 const PASTA = new URL("projetos/", RAIZ);
 const TRADUCAO = new URL("scripts/ingles-projetos.js", RAIZ);
 const OUTROS_PROJETOS = 3;
-const TAMANHO_DA_IMAGEM = { largura: 1600, altura: 1000 };
+const IMAGENS = new URL("images/projetos/", RAIZ);
 const WHATSAPP = "https://wa.me/5524998543878?text=";
 
 const inicio = readFileSync(new URL("index.html", RAIZ), "utf8").replace(/\r\n/g, "\n");
@@ -49,7 +49,7 @@ const marcarTags = (tags) => tags.map((tag) => `<span class="tag">${tag}</span>`
 function cartao({ slug, nome, data, descricao, tags }) {
   return `
         <li class="project">
-          <img class="project-thumb" src="/images/projetos/${slug}-mini.webp" width="640" height="400" alt="" loading="lazy">
+          <img class="project-thumb" src="/images/projetos/${slug}-mini.webp" width="960" height="600" alt="" loading="lazy">
           ${data}
           <div class="project-body">
             <h3 class="project-name"><a href="/projetos/${slug}/">${nome}</a></h3>
@@ -81,14 +81,24 @@ const linksParaConversar = ({ nome }) => [
   linkParaConversar(`Hi, Bruno! I saw the ${nome} project in your portfolio and I'd like to know more.`),
 ];
 
-function figura(slug, { legenda: [legenda], ...tamanho }, posicao) {
-  const { largura, altura } = { ...TAMANHO_DA_IMAGEM, ...tamanho };
+// Largura e altura ficam no começo do arquivo, no quadro VP8 do webp
+function tamanhoDaImagem(arquivo) {
+  const dados = readFileSync(new URL(arquivo, IMAGENS));
+  if (dados.toString("latin1", 12, 16) !== "VP8 ") throw new Error(`${arquivo} precisa ser webp com perda e sem transparência`);
+  return { largura: dados.readUInt16LE(26) & 0x3fff, altura: dados.readUInt16LE(28) & 0x3fff };
+}
+
+function slide(slug, [legenda], posicao) {
+  const arquivo = `${slug}-${posicao + 1}.webp`;
+  const { largura, altura } = tamanhoDaImagem(arquivo);
   const carregamento = posicao > 0 ? ` loading="lazy"` : "";
   return `
-        <figure class="shot">
-          <img src="/images/projetos/${slug}-${posicao + 1}.webp" width="${largura}" height="${altura}" alt="${legenda}"${carregamento}>
-          <figcaption>${legenda}</figcaption>
-        </figure>`;
+        <li>
+          <figure class="shot">
+            <a href="/images/projetos/${arquivo}"><img src="/images/projetos/${arquivo}" width="${largura}" height="${altura}" alt="${legenda}"${carregamento}></a>
+            <figcaption>${legenda}</figcaption>
+          </figure>
+        </li>`;
 }
 
 function tecnologia(apelido) {
@@ -117,9 +127,11 @@ function caminho(passos) {
 
 function secoesDoProjeto({ slug, conteudo }) {
   const { problema, feito, fluxo, stack, recursos, porDentro, imagens } = conteudo;
-  const [capa, ...telas] = imagens.map((imagem, posicao) => figura(slug, imagem, posicao));
   return `
-    <div class="shots">${capa}
+    <!-- Setas e tela cheia em scripts/galeria.js -->
+    <div class="carousel">
+      <ul class="slides">${imagens.map((legenda, posicao) => slide(slug, legenda, posicao)).join("")}
+      </ul>
     </div>
 
     <section class="block">
@@ -144,8 +156,6 @@ function secoesDoProjeto({ slug, conteudo }) {
     <section class="block">
       <h2>O que ele faz</h2>
       ${listaDeDetalhes(recursos)}
-      <div class="shots">${telas.join("")}
-      </div>
     </section>
 
     <section class="block">
@@ -209,7 +219,7 @@ ${secoesDoProjeto(projeto)}
 
 function traducoesDoProjeto(projeto) {
   const { problema, feito, recursos, porDentro, imagens, fluxo = [] } = projeto.conteudo;
-  return [problema, feito, ...recursos.flat(), ...porDentro.flat(), ...fluxo, ...imagens.map(({ legenda }) => legenda), linksParaConversar(projeto)];
+  return [problema, feito, ...recursos.flat(), ...porDentro.flat(), ...fluxo, ...imagens, linksParaConversar(projeto)];
 }
 
 // Um texto repetido em dois projetos só pode ter uma tradução

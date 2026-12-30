@@ -155,6 +155,9 @@ export const INGLES = new Map([
 
   // Páginas dos projetos
   ...INGLES_DOS_PROJETOS,
+  ["Imagem anterior", "Previous image"],
+  ["Próxima imagem", "Next image"],
+  ["Fechar", "Close"],
   ["O problema", "The problem"],
   ["O que eu fiz", "What I did"],
   ["HTML e CSS", "HTML and CSS"],

@@ -4,8 +4,8 @@
 // problema: o que o projeto resolve · feito: o que eu fiz · fluxo: opcional, o caminho em passos curtos
 // stack: nomes da lista em tecnologias.mjs · recursos: o que o projeto faz, [título, explicação]
 // porDentro: como foi feito, [título, explicação]
-// imagens: em images/projetos/, na ordem, como <projeto>-1.webp, <projeto>-2.webp… A primeira tem
-// também uma versão de 640 x 400, <projeto>-mini.webp, usada nas listas. Sem largura e altura, 1600 x 1000.
+// imagens: a legenda de cada arquivo de images/projetos/, na ordem: <projeto>-1.webp, <projeto>-2.webp…
+// A primeira tem também uma versão menor, <projeto>-mini.webp, usada nas listas.
 
 export const CONTEUDO = {
   "centro-de-administracao": {
@@ -20,8 +20,9 @@ export const CONTEUDO = {
     ],
     stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "edge", "postgresql", "zod", "vercel"],
     imagens: [
-      { legenda: ["Contas, com os sistemas e o papel de cada pessoa. Dados fictícios.", "Accounts, with each person's systems and roles. Sample data."] },
-      { legenda: ["As mesmas pessoas, vistas por sistema e papel. Dados fictícios.", "The same people, viewed by system and role. Sample data."] },
+      ["Contas, com os sistemas e o papel de cada pessoa. Dados fictícios.", "Accounts, with each person's systems and roles. Sample data."],
+      ["As mesmas pessoas, vistas por sistema e papel. Dados fictícios.", "The same people, viewed by system and role. Sample data."],
+      ["As duas telas no celular. Dados fictícios.", "Both screens on a phone. Sample data."],
     ],
     recursos: [
       [["Visão por pessoa", "View by person"], ["Todos os sistemas e papéis de alguém, juntos.", "All of someone's systems and roles, together."]],
@@ -47,8 +48,9 @@ export const CONTEUDO = {
     ],
     stack: ["typescript", "nodejs", "mcp", "zod", "claude", "pfsense", "unifi"],
     imagens: [
-      { legenda: ["Exemplo de diagnóstico por conversa. Ilustração com dados fictícios.", "Example of a diagnosis by conversation. Illustration with sample data."] },
-      { legenda: ["Resumo dos testes, feitos com equipamentos simulados.", "Summary of the tests, run against simulated equipment."] },
+      ["Exemplo de diagnóstico por conversa. Ilustração com dados fictícios.", "Example of a diagnosis by conversation. Illustration with sample data."],
+      ["Consulta sobre o Wi-Fi. Ilustração com dados fictícios.", "A question about the Wi-Fi. Illustration with sample data."],
+      ["Resumo dos testes, feitos com equipamentos simulados.", "Summary of the tests, run against simulated equipment."],
     ],
     recursos: [
       [["Firewall", "Firewall"], ["Regras, redirecionamentos de porta, endereços entregues e registros.", "Rules, port forwards, assigned addresses and logs."]],
@@ -76,8 +78,9 @@ export const CONTEUDO = {
     ],
     stack: ["nextjs", "typescript", "mcp", "zod", "graph", "claude"],
     imagens: [
-      { legenda: ["Da conversa à tarefa pronta. Ilustração com dados fictícios.", "From conversation to finished task. Illustration with sample data."] },
-      { legenda: ["A tarefa no quadro que a equipe já acompanha. Ilustração com dados fictícios.", "The task on the board the team already follows. Illustration with sample data."] },
+      ["Da conversa à tarefa pronta. Ilustração com dados fictícios.", "From conversation to finished task. Illustration with sample data."],
+      ["A tarefa no quadro que a equipe já acompanha. Ilustração com dados fictícios.", "The task on the board the team already follows. Illustration with sample data."],
+      ["Consulta do que está em aberto. Ilustração com dados fictícios.", "Checking what is open. Illustration with sample data."],
     ],
     recursos: [
       [["Criar e atualizar", "Create and update"], ["Tarefas com descrição, prazo, rótulos e lista de verificação.", "Tasks with description, due date, labels and checklist."]],
@@ -102,8 +105,9 @@ export const CONTEUDO = {
     ],
     stack: ["react", "typescript", "vite", "tailwind", "query", "supabase", "postgresql", "animejs", "vercel"],
     imagens: [
-      { legenda: ["Página inicial do site", "The website's home page"] },
-      { legenda: ["Página de uma solução", "A solution page"] },
+      ["Página inicial do site", "The website's home page"],
+      ["Página de uma solução", "A solution page"],
+      ["Página da empresa", "The company page"],
     ],
     recursos: [
       [["Soluções e indústrias", "Solutions and industries"], ["Conteúdo organizado pelos dois caminhos que um cliente usa para procurar.", "Content organized along the two paths a client uses to search."]],
@@ -129,8 +133,9 @@ export const CONTEUDO = {
     ],
     stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "edge", "postgresql", "zod", "graph", "vercel"],
     imagens: [
-      { legenda: ["Requisições, com a etapa e o responsável de cada uma. Dados fictícios.", "Requests, with the step and person in charge of each. Sample data."] },
-      { legenda: ["Abertura de uma nova requisição.", "Opening a new request."] },
+      ["Requisições, com a etapa e o responsável de cada uma. Dados fictícios.", "Requests, with the step and person in charge of each. Sample data."],
+      ["Abertura de uma nova requisição.", "Opening a new request."],
+      ["Requisições no celular. Dados fictícios.", "Requests on a phone. Sample data."],
     ],
     recursos: [
       [["Requisição em grade", "Grid-style requests"], ["Os itens são preenchidos em linhas, com sugestão de unidades e fornecedores.", "Items are filled in as rows, with suggested units and suppliers."]],
@@ -158,8 +163,9 @@ export const CONTEUDO = {
     ],
     stack: ["nextjs", "react", "typescript", "tailwind", "motion", "animejs", "supabase", "vercel"],
     imagens: [
-      { legenda: ["Capa da edição", "The edition's front page"], largura: 802, altura: 470 },
-      { legenda: ["Um dos jogos: checagem de fatos", "One of the games: fact check"], largura: 802, altura: 470 },
+      ["Capa da edição", "The edition's front page"],
+      ["Um dos jogos: checagem de fatos", "One of the games: fact check"],
+      ["O pódio, com os selos de cada jogo", "The podium, with a seal for each game"],
     ],
     recursos: [
       [["Checagem de fatos", "Fact check"], ["Cartões para arrastar e decidir se a situação é jogo limpo ou falta.", "Cards to swipe, deciding whether a situation is fair play or a foul."]],
@@ -188,9 +194,10 @@ export const CONTEUDO = {
     ],
     stack: ["react", "typescript", "vite", "tailwind", "expo", "reactnative", "supabase", "postgresql"],
     imagens: [
-      { legenda: ["Início do colaborador, com o nível e a trilha. Dados fictícios.", "Employee home, with level and journey. Sample data."], largura: 1600, altura: 967 },
-      { legenda: ["Loja de resgates. Dados fictícios.", "Rewards store. Sample data."], largura: 1600, altura: 967 },
-      { legenda: ["As telas no celular. Dados fictícios.", "The screens on a phone. Sample data."] },
+      ["Início do colaborador, com o nível e a trilha. Dados fictícios.", "Employee home, with level and journey. Sample data."],
+      ["Treinamentos. Dados fictícios.", "Training. Sample data."],
+      ["Loja de resgates. Dados fictícios.", "Rewards store. Sample data."],
+      ["As telas no celular. Dados fictícios.", "The screens on a phone. Sample data."],
     ],
     recursos: [
       [["Evidências", "Evidence"], ["A pessoa registra o que fez, e o pedido passa por validação antes de pontuar.", "People record what they did, and it is validated before earning points."]],
@@ -219,8 +226,9 @@ export const CONTEUDO = {
     ],
     stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "pwa", "supabase", "postgresql", "zod", "vercel"],
     imagens: [
-      { legenda: ["Reservas e detalhes de uma viagem no celular. Dados fictícios.", "Bookings and trip details on a phone. Sample data."] },
-      { legenda: ["Veículos da frota no computador. Dados fictícios.", "Fleet vehicles on a computer. Sample data."] },
+      ["Escolha do dia, reservas e detalhes da viagem, no celular. Dados fictícios.", "Picking a day, bookings and trip details, on a phone. Sample data."],
+      ["Ocupação da frota, dia a dia. Dados fictícios.", "Fleet occupancy, day by day. Sample data."],
+      ["Veículos da frota. Dados fictícios.", "Fleet vehicles. Sample data."],
     ],
     recursos: [
       [["Busca por disponibilidade", "Availability search"], ["Só aparecem os veículos ativos e livres no período.", "Only active vehicles that are free in the period are shown."]],
@@ -247,8 +255,10 @@ export const CONTEUDO = {
     ],
     stack: ["react", "javascript", "vite", "formspree", "vercel"],
     imagens: [
-      { legenda: ["Página inicial da versão completa. O endereço no ar está em manutenção.", "Home page of the full version. The live address is under maintenance."] },
-      { legenda: ["Apresentação do produto, na versão completa.", "Product presentation, in the full version."] },
+      ["Página inicial da versão completa. O endereço no ar está em manutenção.", "Home page of the full version. The live address is under maintenance."],
+      ["Apresentação do produto, na versão completa.", "Product presentation, in the full version."],
+      ["Aplicações do produto, na versão completa.", "Product applications, in the full version."],
+      ["Sobre a empresa, na versão completa.", "About the company, in the full version."],
     ],
     recursos: [
       [["Dois idiomas", "Two languages"], ["Português e inglês, com a troca no topo da página.", "Portuguese and English, with the switch at the top of the page."]],
@@ -271,8 +281,9 @@ export const CONTEUDO = {
     ],
     stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "postgresql", "entra", "vercel"],
     imagens: [
-      { legenda: ["Painel do inventário. Dados fictícios.", "Inventory dashboard. Sample data."] },
-      { legenda: ["Ficha de um equipamento, com o QR Code. Dados fictícios.", "A device record, with its QR code. Sample data."] },
+      ["Painel do inventário. Dados fictícios.", "Inventory dashboard. Sample data."],
+      ["Ficha completa de um equipamento, com o QR Code. Dados fictícios.", "A device's complete record, with its QR code. Sample data."],
+      ["O que aparece no celular ao ler o QR Code. Dados fictícios.", "What a phone shows after reading the QR code. Sample data."],
     ],
     recursos: [
       [["Ficha do equipamento", "Device record"], ["Patrimônio, modelo, número de série, configuração, rede e foto.", "Asset tag, model, serial number, hardware, network and photo."]],
@@ -297,8 +308,9 @@ export const CONTEUDO = {
     ],
     stack: ["electron", "nodejs", "javascript", "html"],
     imagens: [
-      { legenda: ["Modo tela cheia, para projetar no evento", "Full-screen mode, for projecting at the event"], largura: 1640, altura: 969 },
-      { legenda: ["Cadastro dos prêmios, na versão para navegador", "Adding the prizes, in the browser version"] },
+      ["Modo tela cheia, para projetar no evento", "Full-screen mode, for projecting at the event"],
+      ["Cadastro dos prêmios, na versão para navegador", "Adding the prizes, in the browser version"],
+      ["Resultado do sorteio", "The draw result"],
     ],
     recursos: [
       [["Estoque de prêmios", "Prize stock"], ["Cada sorteio desconta uma unidade do item.", "Each draw takes one unit off the item."]],
@@ -325,8 +337,9 @@ export const CONTEUDO = {
     ],
     stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "postgresql", "zod", "vercel"],
     imagens: [
-      { legenda: ["As horas de um dia distribuídas entre projetos. Dados fictícios.", "A day's hours split across projects. Sample data."] },
-      { legenda: ["Acompanhamento dos projetos. Dados fictícios.", "Project tracking. Sample data."] },
+      ["As horas de um dia distribuídas entre projetos. Dados fictícios.", "A day's hours split across projects. Sample data."],
+      ["Acompanhamento dos projetos. Dados fictícios.", "Project tracking. Sample data."],
+      ["O calendário e os projetos no celular. Dados fictícios.", "The calendar and projects on a phone. Sample data."],
     ],
     recursos: [
       [["Horas do ponto", "Clocked hours"], ["A base do que cada pessoa tem para distribuir.", "The basis for what each person has to allocate."]],

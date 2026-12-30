@@ -78,6 +78,10 @@ export const INGLES_DOS_PROJETOS = [
     "The same people, viewed by system and role. Sample data."
   ],
   [
+    "As duas telas no celular. Dados fictícios.",
+    "Both screens on a phone. Sample data."
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Centro%20de%20Administra%C3%A7%C3%A3o%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Centro%20de%20Administra%C3%A7%C3%A3o%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
@@ -174,6 +178,10 @@ export const INGLES_DOS_PROJETOS = [
     "Example of a diagnosis by conversation. Illustration with sample data."
   ],
   [
+    "Consulta sobre o Wi-Fi. Ilustração com dados fictícios.",
+    "A question about the Wi-Fi. Illustration with sample data."
+  ],
+  [
     "Resumo dos testes, feitos com equipamentos simulados.",
     "Summary of the tests, run against simulated equipment."
   ],
@@ -262,6 +270,10 @@ export const INGLES_DOS_PROJETOS = [
     "The task on the board the team already follows. Illustration with sample data."
   ],
   [
+    "Consulta do que está em aberto. Ilustração com dados fictícios.",
+    "Checking what is open. Illustration with sample data."
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Planner%20MCP%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Planner%20MCP%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
@@ -328,6 +340,10 @@ export const INGLES_DOS_PROJETOS = [
   [
     "Página de uma solução",
     "A solution page"
+  ],
+  [
+    "Página da empresa",
+    "The company page"
   ],
   [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20mettabr.com%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
@@ -442,6 +458,10 @@ export const INGLES_DOS_PROJETOS = [
     "Opening a new request."
   ],
   [
+    "Requisições no celular. Dados fictícios.",
+    "Requests on a phone. Sample data."
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20SUPRA%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20SUPRA%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
@@ -532,6 +552,10 @@ export const INGLES_DOS_PROJETOS = [
   [
     "Um dos jogos: checagem de fatos",
     "One of the games: fact check"
+  ],
+  [
+    "O pódio, com os selos de cada jogo",
+    "The podium, with a seal for each game"
   ],
   [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20DNA%20Day%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
@@ -638,6 +662,10 @@ export const INGLES_DOS_PROJETOS = [
     "Employee home, with level and journey. Sample data."
   ],
   [
+    "Treinamentos. Dados fictícios.",
+    "Training. Sample data."
+  ],
+  [
     "Loja de resgates. Dados fictícios.",
     "Rewards store. Sample data."
   ],
@@ -734,12 +762,16 @@ export const INGLES_DOS_PROJETOS = [
     "Return"
   ],
   [
-    "Reservas e detalhes de uma viagem no celular. Dados fictícios.",
-    "Bookings and trip details on a phone. Sample data."
+    "Escolha do dia, reservas e detalhes da viagem, no celular. Dados fictícios.",
+    "Picking a day, bookings and trip details, on a phone. Sample data."
   ],
   [
-    "Veículos da frota no computador. Dados fictícios.",
-    "Fleet vehicles on a computer. Sample data."
+    "Ocupação da frota, dia a dia. Dados fictícios.",
+    "Fleet occupancy, day by day. Sample data."
+  ],
+  [
+    "Veículos da frota. Dados fictícios.",
+    "Fleet vehicles. Sample data."
   ],
   [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Agendamento%20de%20Ve%C3%ADculos%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
@@ -800,6 +832,14 @@ export const INGLES_DOS_PROJETOS = [
   [
     "Apresentação do produto, na versão completa.",
     "Product presentation, in the full version."
+  ],
+  [
+    "Aplicações do produto, na versão completa.",
+    "Product applications, in the full version."
+  ],
+  [
+    "Sobre a empresa, na versão completa.",
+    "About the company, in the full version."
   ],
   [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Filipac%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
@@ -874,8 +914,12 @@ export const INGLES_DOS_PROJETOS = [
     "Inventory dashboard. Sample data."
   ],
   [
-    "Ficha de um equipamento, com o QR Code. Dados fictícios.",
-    "A device record, with its QR code. Sample data."
+    "Ficha completa de um equipamento, com o QR Code. Dados fictícios.",
+    "A device's complete record, with its QR code. Sample data."
+  ],
+  [
+    "O que aparece no celular ao ler o QR Code. Dados fictícios.",
+    "What a phone shows after reading the QR code. Sample data."
   ],
   [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Gest%C3%A3o%20de%20Ativos%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
@@ -950,6 +994,10 @@ export const INGLES_DOS_PROJETOS = [
     "Adding the prizes, in the browser version"
   ],
   [
+    "Resultado do sorteio",
+    "The draw result"
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Roleta%20de%20Pr%C3%AAmios%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Roleta%20de%20Pr%C3%AAmios%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
@@ -1016,6 +1064,10 @@ export const INGLES_DOS_PROJETOS = [
   [
     "Acompanhamento dos projetos. Dados fictícios.",
     "Project tracking. Sample data."
+  ],
+  [
+    "O calendário e os projetos no celular. Dados fictícios.",
+    "The calendar and projects on a phone. Sample data."
   ],
   [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Work%20Sync%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",

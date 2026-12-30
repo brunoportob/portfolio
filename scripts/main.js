@@ -2,6 +2,7 @@ import { iniciarBarra } from "./barra.js";
 import { iniciarContato } from "./contato.js";
 import { iniciarComentarios } from "./comentarios.js";
 import { iniciarFundo } from "./fundo.js";
+import { iniciarGaleria } from "./galeria.js";
 import { iniciarIdioma } from "./idioma.js";
 import { iniciarProjetos } from "./projetos.js";
 import { engolirPagina, prepararVoragem } from "./voragem.js";
@@ -78,6 +79,7 @@ preencherAnoDoRodape();
 iniciarBarra();
 if (document.getElementById("projetos")) iniciarProjetos();
 if (document.getElementById("formulario")) iniciarContato();
+document.querySelectorAll(".carousel").forEach(iniciarGaleria);
 iniciarIdioma(); // depois dos projetos, para traduzir também os destaques
 iniciarComentarios();
 irParaASecaoDoEndereco();
