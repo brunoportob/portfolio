@@ -1,27 +1,27 @@
-// Troca de tema: a página se desfaz em código, o buraco negro engole tudo e devolve no
-// outro tema. Aqui ficam os tempos e o que acontece com os elementos da página; o buraco
-// negro é desenhado em fundo.js e os caracteres em codigo.js.
+// Troca de tema: a página se desfaz em letrinhas, que caem no buraco negro e voltam no
+// outro tema. Aqui ficam os tempos e o que acontece com os elementos da página; as letrinhas
+// são criadas em petalas.js e voam em voo.js; o buraco negro é desenhado em fundo.js.
 
-import { montarPontos, prepararChuvaDeCodigo } from "./codigo.js";
+import { criarPetalas, lerCores } from "./petalas.js";
+import { prepararVoo } from "./voo.js";
 
 /** Tudo em milissegundos, a partir do clique. "sorteio" é o atraso que varia por caractere. */
 export const TEMPOS = {
-  decifrar: { inicio: 0, atrasoMaximo: 300, duracao: 120 }, // a página vira código
-  queda: { inicio: 300, atrasoMaximo: 450, sorteio: 150, duracao: 800 },
-  inchaco: { inicio: 0, duracao: 1400 },
-  colapso: { inicio: 1640, duracao: 220 },
-  trocaDoTema: 1850, // nada da página está à vista neste momento
-  frente: { inicio: 1830, duracao: 750 }, // a nova cor se espalha a partir do buraco negro
-  renascimento: { inicio: 1860, duracao: 750 },
-  devolucao: { inicio: 1950, atrasoMaximo: 350, sorteio: 120, duracao: 750 },
-  recompor: 180, // o código vira página de novo
-  total: 3400,
+  decifrar: { inicio: 0, atrasoMaximo: 200, duracao: 120 }, // a página vira letrinhas
+  queda: { inicio: 220, atrasoMaximo: 550, sorteio: 350, duracao: 950 },
+  inchaco: { inicio: 0, duracao: 1500 },
+  colapso: { inicio: 2040, duracao: 220 },
+  trocaDoTema: 2250, // nada da página está à vista neste momento
+  frente: { inicio: 2230, duracao: 750 }, // a nova cor se espalha a partir do buraco negro
+  renascimento: { inicio: 2260, duracao: 750 },
+  devolucao: { inicio: 2340, atrasoMaximo: 300, sorteio: 200, duracao: 750 },
+  recompor: 180, // as letrinhas viram página de novo
+  total: 3800,
 };
 
 const REGIOES = "header, main, footer";
-// Pedaços que viram um bloco de código; o resto do texto se desfaz palavra por palavra
+// Peças que aparecem e somem inteiras; as outras são os elementos que têm texto
 const PECAS_INTEIRAS = "img, svg, input, textarea, button, iframe, .cta, .tag, .search, fieldset label";
-const QUEBRAS = /(\s+)|(?<=-)/; // também depois do hífen, onde o navegador pode mudar de linha
 const TRANSPARENTE = "rgba(0, 0, 0, 0)";
 
 const raiz = document.documentElement;
@@ -38,37 +38,51 @@ function buscarNaPagina(seletor) {
   return [...document.querySelectorAll(`:is(${REGIOES}) :is(${seletor})`)];
 }
 
-function listarPecasInteiras() {
-  return buscarNaPagina(PECAS_INTEIRAS).filter(
-    (elemento) => !elemento.parentElement.closest(PECAS_INTEIRAS) && estaVisivel(elemento)
-  );
-}
-
-function listarTextosSoltos() {
+function listarTextos() {
   const textos = [];
   for (const regiao of document.querySelectorAll(REGIOES)) {
     const caminhante = document.createTreeWalker(regiao, NodeFilter.SHOW_TEXT);
     while (caminhante.nextNode()) {
-      const texto = caminhante.currentNode;
-      const pai = texto.parentElement;
-      if (texto.data.trim() && !pai.closest(PECAS_INTEIRAS) && estaVisivel(pai)) textos.push(texto);
+      const no = caminhante.currentNode;
+      if (no.data.trim() && estaVisivel(no.parentElement)) textos.push(no);
     }
   }
   return textos;
 }
 
-// Elementos próprios, e não <span>, para não receberem os estilos feitos para os spans da página
-function separarEmPalavras(texto) {
-  const trecho = document.createElement("trecho-solto");
-  const partes = texto.data.split(QUEBRAS).filter(Boolean).map((parte) => {
-    if (!parte.trim()) return parte;
-    const palavra = document.createElement("palavra-solta");
-    palavra.textContent = parte;
-    return palavra;
-  });
-  trecho.append(...partes);
-  texto.replaceWith(trecho);
-  return { trecho, texto };
+// Cada texto fica na peça mais externa que o contém, para ela sumir uma vez só
+function listarPecas() {
+  const inteiras = buscarNaPagina(PECAS_INTEIRAS).filter(estaVisivel);
+  const textos = listarTextos();
+  const candidatos = new Set([...inteiras, ...textos.map((no) => no.parentElement)]);
+  const pecas = new Map();
+  function acharPeca(elemento) {
+    let externo = elemento;
+    for (let atual = elemento; atual; atual = atual.parentElement) if (candidatos.has(atual)) externo = atual;
+    if (!pecas.has(externo)) pecas.set(externo, { elemento: externo, textos: [] });
+    return pecas.get(externo);
+  }
+  inteiras.forEach(acharPeca);
+  textos.forEach((no) => acharPeca(no.parentElement).textos.push({ no }));
+  return [...pecas.values()];
+}
+
+function lerCoresDasPecas(pecas, momento) {
+  for (const peca of pecas) {
+    peca[momento] = lerCores(peca.elemento);
+    for (const texto of peca.textos) texto[momento] = lerCores(texto.no.parentElement).texto;
+  }
+}
+
+// Veste o outro tema só para ler as cores, e volta antes de o navegador desenhar
+function lerCoresNosDoisTemas(pecas, temaDeOrigem, temaDeDestino) {
+  raiz.classList.add("sem-transicao");
+  lerCoresDasPecas(pecas, "antes");
+  raiz.dataset.theme = temaDeDestino;
+  lerCoresDasPecas(pecas, "depois");
+  raiz.dataset.theme = temaDeOrigem;
+  void getComputedStyle(raiz).color;
+  raiz.classList.remove("sem-transicao");
 }
 
 function listarMolduras() {
@@ -85,15 +99,13 @@ function criarMedidorDeProximidade({ x, y }) {
   return (pontoX, pontoY) => Math.min(Math.hypot(pontoX - x, pontoY - y) / alcance, 1);
 }
 
-function medirPeca(elemento, medirProximidade) {
-  const area = elemento.getBoundingClientRect();
+function medirPeca(peca, medirProximidade) {
+  const area = peca.elemento.getBoundingClientRect();
   const proximidade = medirProximidade(area.left + area.width / 2, area.top + area.height / 2);
-  const ehPalavra = elemento.localName === "palavra-solta";
-  const letra = ehPalavra ? parseFloat(getComputedStyle(elemento).fontSize) : undefined;
-  return { elemento, area, letra, proximidade };
+  return Object.assign(peca, { area, proximidade });
 }
 
-// O elemento some enquanto o seu código aparece no mesmo lugar, e o contrário na volta
+// O elemento some enquanto as suas letrinhas aparecem no mesmo lugar, e o contrário na volta
 function esconderPeca({ elemento, proximidade }) {
   const { decifrar, devolucao, recompor, total } = TEMPOS;
   const some = decifrar.inicio + proximidade * decifrar.atrasoMaximo;
@@ -129,29 +141,25 @@ function impedirRolagem(evento) {
   evento.preventDefault();
 }
 
-let chuva;
+let voar;
 
 /** Compila os shaders antes do primeiro clique, para ele não engasgar. */
 export function prepararVoragem() {
-  chuva ??= prepararChuvaDeCodigo();
+  voar ??= prepararVoo();
 }
 
 /**
- * Desfaz em código o que está na tela, leva até o buraco negro e traz de volta.
+ * Desfaz em letrinhas o que está na tela, leva até o buraco negro e traz de volta.
  * `aoEsvaziar` roda quando a página está vazia: é a hora de trocar o tema.
  */
 export async function engolirPagina({ verBuraco, inicio, temaDeOrigem, temaDeDestino, aoEsvaziar }) {
   prepararVoragem();
-  const linhasDeCodigo = chuva.lerCodigoFonte();
   const molduras = listarMolduras();
-  const inteiras = listarPecasInteiras();
-  const separados = listarTextosSoltos().map(separarEmPalavras);
-  const palavras = separados.flatMap(({ trecho }) => [...trecho.children]);
-
-  // Todas as medidas antes da primeira animação, para o navegador calcular a página uma vez só
+  const pecas = listarPecas();
   const medirProximidade = criarMedidorDeProximidade(verBuraco());
-  const pecas = [...inteiras, ...palavras].map((elemento) => medirPeca(elemento, medirProximidade));
-  const pontos = montarPontos({ pecas, linhasDeCodigo, medirProximidade });
+  pecas.forEach((peca) => medirPeca(peca, medirProximidade));
+  lerCoresNosDoisTemas(pecas, temaDeOrigem, temaDeDestino);
+  const petalas = criarPetalas({ pecas, medirProximidade });
 
   raiz.classList.add("engolindo");
   addEventListener("wheel", impedirRolagem, { passive: false });
@@ -159,7 +167,7 @@ export async function engolirPagina({ verBuraco, inicio, temaDeOrigem, temaDeDes
   const hora = setTimeout(aoEsvaziar, TEMPOS.trocaDoTema);
 
   try {
-    chuva.chover({ pontos, tempos: TEMPOS, temaDeOrigem, temaDeDestino, inicio, verBuraco });
+    voar({ petalas, tempos: TEMPOS, temaDeOrigem, temaDeDestino, inicio, verBuraco });
     const animacoes = [
       ...molduras.map(apagarMoldura),
       ...pecas.map(esconderPeca),
@@ -176,7 +184,6 @@ export async function engolirPagina({ verBuraco, inicio, temaDeOrigem, temaDeDes
     aoEsvaziar();
     throw erro;
   } finally {
-    separados.forEach(({ trecho, texto }) => trecho.replaceWith(texto));
     removeEventListener("wheel", impedirRolagem);
     removeEventListener("touchmove", impedirRolagem);
     raiz.classList.remove("engolindo");

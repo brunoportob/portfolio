@@ -2,6 +2,7 @@
 // cliques e à rolagem. Na troca de tema, ele incha, some num ponto e renasce,
 // espalhando a nova cor pela tela.
 
+import { desenharAtlas } from "./atlas.js";
 import { criarInteracao } from "./interacao.js";
 import { DISTANCIA_DA_CAMERA, DISTANCIA_FOCAL, SHADER_DA_CENA, SHADER_DE_VERTICE, SHADER_DO_GRAO } from "./shaders.js";
 import { TEMPOS } from "./voragem.js";
@@ -23,6 +24,8 @@ const DESLOCAMENTO_COM_O_MOUSE = 18; // px
 const REDUCAO_DA_CENA = { inicial: 2.5, maxima: 6, passo: 1.4 };
 const QUADROS_POR_MEDICAO = 45;
 const QUADRO_LENTO_S = 0.04; // 30 quadros por segundo ainda é aceitável: há telas e baterias que limitam nisso
+
+const LETRA_DO_DISCO = 16; // px de cada caractere no atlas
 
 const LARGURA_LATERAL_MINIMA = 220; // px livres ao lado do texto para o buraco negro caber ali
 
@@ -59,6 +62,17 @@ function criarTelaDaCena(gl) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   return gl.createFramebuffer();
+}
+
+// O disco é escrito com estes caracteres enquanto engole a página
+function enviarAtlasDoDisco(gl, { programa, uniforms }) {
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, desenharAtlas(LETRA_DO_DISCO));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.useProgram(programa);
+  gl.uniform1i(uniforms.uAtlas, 1);
 }
 
 function redimensionarTelaDaCena(gl, telaDaCena, { largura, altura }) {
@@ -120,6 +134,7 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
   const grao = criarProgramaDeTelaCheia(gl, SHADER_DO_GRAO);
   criarTrianguloDeTelaCheia(gl);
   const telaDaCena = criarTelaDaCena(gl);
+  enviarAtlasDoDisco(gl, grao);
   const interacao = criarInteracao();
 
   const troca = {
@@ -213,6 +228,7 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(programa);
     gl.uniform2f(uniforms.uResolucao, canvas.width, canvas.height);
+    gl.uniform2f(uniforms.uTamanhoDaCena, tamanhoDaCena.largura, tamanhoDaCena.altura);
     gl.uniform2f(uniforms.uColuna, coluna.centro, coluna.metade);
     gl.uniform3fv(uniforms.uOndas, interacao.ondasParaOShader(agora));
     gl.uniform2f(uniforms.uBuraco, x, innerHeight - y);
