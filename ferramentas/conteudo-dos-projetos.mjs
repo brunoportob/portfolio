@@ -2,7 +2,7 @@
 // Cada texto é um par [português, inglês]; quem monta as páginas é o gerar-paginas.mjs.
 //
 // problema: o que o projeto resolve · feito: o que eu fiz · fluxo: opcional, o caminho em passos curtos
-// stack: nomes da lista em tecnologias.mjs · recursos: o que o projeto faz, [título, explicação]
+// stack: nomes da lista em tecnologias.mjs, só linguagens, bibliotecas e plataformas de desenvolvimento · recursos: o que o projeto faz, [título, explicação]
 // porDentro: como foi feito, [título, explicação]
 // imagens: a legenda de cada arquivo de images/projetos/, na ordem: <projeto>-1.webp, <projeto>-2.webp…
 // A primeira tem também uma versão menor, <projeto>-mini.webp, usada nas listas.
@@ -18,7 +18,7 @@ export const CONTEUDO = {
       "Criei um painel único para ver e mudar os acessos de cada pessoa em todos os sistemas, com histórico de cada alteração.",
       "I built a single panel to see and change each person's access across every system, with a history of every change.",
     ],
-    stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "edge", "postgresql", "zod", "vercel"],
+    stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "postgresql", "zod", "vercel"],
     imagens: [
       ["Contas, com os sistemas e o papel de cada pessoa. Dados fictícios.", "Accounts, with each person's systems and roles. Sample data."],
       ["As mesmas pessoas, vistas por sistema e papel. Dados fictícios.", "The same people, viewed by system and role. Sample data."],
@@ -46,7 +46,7 @@ export const CONTEUDO = {
       "Desenvolvi dois conectores MCP. A pergunta é feita em português ao Claude, que consulta os equipamentos e cruza as respostas, sem poder alterar nada.",
       "I developed two MCP connectors. You ask Claude in plain language, and it queries the equipment and cross-checks the answers, unable to change anything.",
     ],
-    stack: ["typescript", "nodejs", "mcp", "zod", "claude", "pfsense", "unifi"],
+    stack: ["typescript", "nodejs", "mcp", "zod"],
     imagens: [
       ["Exemplo de diagnóstico por conversa. Ilustração com dados fictícios.", "Example of a diagnosis by conversation. Illustration with sample data."],
       ["Consulta sobre o Wi-Fi. Ilustração com dados fictícios.", "A question about the Wi-Fi. Illustration with sample data."],
@@ -76,7 +76,7 @@ export const CONTEUDO = {
       "Conectei o Claude ao Microsoft Planner. Basta contar o que precisa ser feito, e a tarefa entra no plano e na coluna certos.",
       "I connected Claude to Microsoft Planner. Just say what needs to be done, and the task lands in the right plan and column.",
     ],
-    stack: ["nextjs", "typescript", "mcp", "zod", "graph", "claude"],
+    stack: ["nextjs", "typescript", "mcp", "zod"],
     imagens: [
       ["Da conversa à tarefa pronta. Ilustração com dados fictícios.", "From conversation to finished task. Illustration with sample data."],
       ["A tarefa no quadro que a equipe já acompanha. Ilustração com dados fictícios.", "The task on the board the team already follows. Illustration with sample data."],
@@ -131,7 +131,7 @@ export const CONTEUDO = {
       "Desenvolvi o sistema que acompanha esse caminho inteiro. Ele substituiu um sistema antigo em PHP, com os registros anteriores limpos e importados.",
       "I developed the system that follows that whole path. It replaced an old PHP system, with previous records cleaned up and imported.",
     ],
-    stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "edge", "postgresql", "zod", "graph", "vercel"],
+    stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "postgresql", "zod", "vercel"],
     imagens: [
       ["Requisições, com a etapa e o responsável de cada uma. Dados fictícios.", "Requests, with the step and person in charge of each. Sample data."],
       ["Abertura de uma nova requisição.", "Opening a new request."],
@@ -253,7 +253,7 @@ export const CONTEUDO = {
       "Desenvolvi o site em português e inglês, com a ficha do produto e um contato que já chega separado por assunto.",
       "I developed the website in Portuguese and English, with the product sheet and messages that arrive already sorted by subject.",
     ],
-    stack: ["react", "javascript", "vite", "formspree", "vercel"],
+    stack: ["react", "javascript", "vite", "vercel"],
     imagens: [
       ["Página inicial da versão completa. O endereço no ar está em manutenção.", "Home page of the full version. The live address is under maintenance."],
       ["Apresentação do produto, na versão completa.", "Product presentation, in the full version."],
@@ -279,7 +279,7 @@ export const CONTEUDO = {
       "Criei um inventário em que cada equipamento tem uma ficha completa e um QR Code. Basta apontar a câmera para chegar a ela.",
       "I created an inventory where each device has a complete record and a QR code. Just point the camera to get to it.",
     ],
-    stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "postgresql", "entra", "vercel"],
+    stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "postgresql", "vercel"],
     imagens: [
       ["Painel do inventário. Dados fictícios.", "Inventory dashboard. Sample data."],
       ["Ficha completa de um equipamento, com o QR Code. Dados fictícios.", "A device's complete record, with its QR code. Sample data."],
