@@ -535,6 +535,32 @@ button.over-image:disabled { opacity: .35; cursor: default; }
 .marquee-items { display: flex; flex-wrap: wrap; gap: 20px 40px; list-style: none; }
 .marquee li { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; transition: color .15s; }
 .marquee li:hover { color: var(--text); }
+.marquee li, .techs li { cursor: default; }
+
+/* Com o mouse em cima, o ícone ganha a cor da marca. As marcas em preto e branco
+   (Next.js, Vercel, shadcn/ui, Expo, MCP) e o pfSense ficam na cor do texto. */
+:is(.marquee, .techs) .icon { transition: color .15s; }
+:is(.marquee, .techs) li:hover .icon { color: var(--brand, var(--text)); }
+.icon:has([href$="#react"]) { --brand: #61dafb; }
+.icon:has([href$="#typescript"]) { --brand: #3178c6; }
+.icon:has([href$="#javascript"]) { --brand: #f7df1e; }
+.icon:has([href$="#vite"]) { --brand: #646cff; }
+.icon:has([href$="#tailwind"]) { --brand: #06b6d4; }
+.icon:has([href$="#query"]) { --brand: #ff4154; }
+.icon:has([href$="#supabase"]) { --brand: #3fcf8e; }
+.icon:has([href$="#postgresql"]) { --brand: #4169e1; }
+.icon:has([href$="#zod"]) { --brand: #408aff; }
+.icon:has([href$="#nodejs"]) { --brand: #5fa04e; }
+.icon:has([href$="#claude"]) { --brand: #d97757; }
+.icon:has([href$="#electron"]) { --brand: #47848f; }
+.icon:has([href$="#html"]) { --brand: #e34f26; }
+.icon:has([href$="#pwa"]) { --brand: #5a0fc8; }
+.icon:has([href$="#motion"]) { --brand: #0055ff; }
+.icon:has([href$="#formspree"]) { --brand: #e5122e; }
+.icon:has([href$="#unifi"]) { --brand: #0559c9; }
+.icon:has([href$="#git"]) { --brand: #f03c2e; }
+.icon:has([href$="#animejs"]) { --brand: #ff4b4b; }
+li:hover > .icon:has([href$="#microsoft"]) { --ms-red: #f25022; --ms-green: #7fba00; --ms-blue: #00a4ef; --ms-yellow: #ffb900; }
 .marquee .icon { width: 28px; height: 28px; }
 .marquee.moving {
   display: flex;
