@@ -91,18 +91,16 @@ html.com-barra::-webkit-scrollbar { display: none; }
   pointer-events: none;
 }
 
-/* Troca de tema: o texto some, troca de cor e volta em cascata */
-.fade {
-  transition: opacity .5s ease, filter .5s ease, transform .5s ease;
-  transition-delay: calc(var(--i, 0) * 70ms);
-}
-.trocando .fade {
-  opacity: 0;
-  filter: blur(6px);
-  transform: translateY(4px);
-  transition-duration: .35s;
-  transition-delay: 0ms;
-}
+/* Troca de tema: o buraco negro engole a página em pedaços (scripts/voragem.js) */
+palavra-solta { display: inline-block; }
+trecho-solto, palavra-solta { text-decoration: inherit; }
+.barra, :is(header, main, footer) *::before, :is(header, main, footer) *::after { transition: opacity .4s; }
+.engolindo { overflow-x: clip; }
+.engolindo body { pointer-events: none; }
+.engolindo .year-list { overflow: visible !important; } /* as peças saem de dentro da lista */
+.engolindo .barra,
+.engolindo :is(header, main, footer) *::before,
+.engolindo :is(header, main, footer) *::after { opacity: 0; }
 
 [hidden] { display: none !important; }
 

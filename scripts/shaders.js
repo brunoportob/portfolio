@@ -147,7 +147,10 @@ export const SHADER_DO_GRAO = `
   uniform vec3  uOndas[${MAXIMO_DE_ONDAS}]; // x, y em px e idade em segundos (negativa = sem onda)
   uniform float uTemaDeOrigem;   // 0 escuro, 1 claro
   uniform float uTemaDeDestino;
-  uniform float uProgresso;      // 0 a 1 durante a troca de tema
+  uniform float uProgresso;      // 0 a 1 enquanto a nova cor se espalha
+  uniform vec2  uBuraco;         // px: centro do buraco negro
+  uniform float uVoragem;        // 0 a 1: força com que ele engole a página
+  uniform float uTempo;          // segundos do disco
 
   const float VELOCIDADE_DA_ONDA = 620.0;
   const float LARGURA_DA_ONDA = 46.0;
@@ -164,6 +167,17 @@ export const SHADER_DO_GRAO = `
       amplitude *= 0.5;
     }
     return soma;
+  }
+
+  // Poeira que cai em espiral enquanto a página é engolida
+  float poeiraCaindo(vec2 afastamento, float distancia) {
+    float torcao = 1.6 * log(distancia) + uTempo * 0.35;
+    float cosseno = cos(torcao);
+    float seno = sin(torcao);
+    vec2 volta = afastamento / distancia;
+    volta = vec2(cosseno * volta.x - seno * volta.y, seno * volta.x + cosseno * volta.y);
+    float riscos = smoothstep(0.55, 0.9, ruido(volta * 16.0 + 50.0));
+    return riscos * exp(-distancia / (0.45 * max(uResolucao.x, uResolucao.y))) * uVoragem * 0.55;
   }
 
   // xy: deslocamento da imagem; z: luz da crista
@@ -189,19 +203,24 @@ export const SHADER_DO_GRAO = `
 
     float luz = texture2D(uCena, (pixel + 0.5 + desvio) / uResolucao).r;
 
+    vec2 afastamento = gl_FragCoord.xy - uBuraco;
+    float distanciaDoBuraco = max(length(afastamento), 1.0);
+    if (uVoragem > 0.0) luzExtra += poeiraCaindo(afastamento, distanciaDoBuraco) * (1.0 - luz);
+
     // Atrás do texto o desenho fica mais ralo e apagado, para a leitura não sofrer
     float distanciaDaColuna = abs(gl_FragCoord.x - uColuna.x) - uColuna.y;
-    float foraDaColuna = smoothstep(-20.0, 130.0, distanciaDaColuna);
+    float foraDaColuna = max(smoothstep(-20.0, 130.0, distanciaDaColuna), uVoragem); // engolido o texto, aparece inteiro
     float densidade = (pow(luz, 1.35) * 0.95 + luzExtra + 0.0025) * mix(0.2, 1.0, foraDaColuna);
     float pontoAceso = step(hash(pixel), densidade);
 
-    // Troca de tema: a nova cor avança por manchas de ruído, com uma borda de grão
+    // Troca de tema: a nova cor sai do buraco negro, com uma borda irregular de grão
     float tema = uTemaDeDestino;
     bool trocandoDeTema = uProgresso < 1.0;
     if (trocandoDeTema) {
-      vec2 posicao = (gl_FragCoord.xy - 0.5 * uResolucao) / min(uResolucao.x, uResolucao.y);
-      float limiar = fbm(posicao * 2.6 + 11.0) * 0.8 + hash(pixel + 7.0) * 0.2;
-      float avanco = mix(-0.08, 1.02, uProgresso);
+      float alcance = length(max(uBuraco, uResolucao - uBuraco)); // até o canto mais distante
+      vec2 posicao = afastamento / min(uResolucao.x, uResolucao.y);
+      float limiar = distanciaDoBuraco / alcance + (fbm(posicao * 3.0 + 11.0) - 0.5) * 0.22 + hash(pixel + 7.0) * 0.06;
+      float avanco = mix(-0.2, 1.25, uProgresso);
       float borda = smoothstep(0.07, 0.0, abs(limiar - avanco));
       pontoAceso = max(pontoAceso, step(hash(pixel + 3.0), borda * 0.7));
       tema = mix(uTemaDeOrigem, uTemaDeDestino, step(limiar, avanco));

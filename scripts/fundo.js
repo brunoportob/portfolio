@@ -1,9 +1,10 @@
 // Fundo animado em WebGL: um buraco negro granulado que reage ao mouse, aos
-// cliques e à rolagem. Na troca de tema, a nova cor se espalha pela tela num
-// "dissolver" granulado.
+// cliques e à rolagem. Na troca de tema, ele incha, some num ponto e renasce,
+// espalhando a nova cor pela tela.
 
 import { criarInteracao } from "./interacao.js";
 import { SHADER_DA_CENA, SHADER_DE_VERTICE, SHADER_DO_GRAO } from "./shaders.js";
+import { TEMPOS } from "./voragem.js";
 
 const TEMA_ESCURO = 0;
 const TEMA_CLARO = 1;
@@ -24,7 +25,13 @@ const QUADRO_LENTO_S = 0.04; // 30 quadros por segundo ainda é aceitável: há 
 
 const LARGURA_LATERAL_MINIMA = 220; // px livres ao lado do texto para o buraco negro caber ali
 
+const INCHACO = 0.3; // quanto o buraco negro cresce enquanto engole a página
+const TAMANHO_MINIMO = 0.01; // no colapso, vira um ponto
+const ACELERACAO_DO_DISCO = 4;
+
+const limitar = (valor) => Math.min(Math.max(valor, 0), 1);
 const suavizar = (progresso) => 0.5 - 0.5 * Math.cos(Math.PI * progresso);
+const desacelerar = (progresso) => 1 - (1 - progresso) ** 3;
 const valorDoTema = (tema) => (tema === "light" ? TEMA_CLARO : TEMA_ESCURO);
 
 function compilarShader(gl, tipo, codigo) {
@@ -113,6 +120,22 @@ function posicionarCamera({ horizontal, vertical, rolagem }) {
   };
 }
 
+/** Estado do buraco negro a cada instante da troca de tema (ms desde o clique). */
+function calcularVoragem(ms) {
+  const progresso = ({ inicio, duracao }) => limitar((ms - inicio) / duracao);
+  const inchaco = suavizar(progresso(TEMPOS.inchaco));
+  const colapso = progresso(TEMPOS.colapso) ** 2;
+  const renascimento = desacelerar(progresso(TEMPOS.renascimento));
+  const tamanho = ms < TEMPOS.renascimento.inicio ? (1 + INCHACO * inchaco) * (1 - colapso) : renascimento;
+  return {
+    tamanho: Math.max(tamanho, TAMANHO_MINIMO),
+    forca: inchaco * (1 - colapso),
+    frente: progresso(TEMPOS.frente),
+  };
+}
+
+const SEM_VORAGEM = { tamanho: 1, forca: 0, frente: 1 };
+
 function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
   const cena = criarPrograma(gl, SHADER_DA_CENA);
   const grao = criarPrograma(gl, SHADER_DO_GRAO);
@@ -124,9 +147,9 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     origem: valorDoTema(temaInicial),
     destino: valorDoTema(temaInicial),
     inicio: 0,
-    duracao: 1,
     emAndamento: false,
   };
+  let voragem = SEM_VORAGEM;
   let tempoDoDisco = TEMPO_INICIAL_DO_DISCO;
   const medicao = { quadros: 0, segundos: 0 };
   let reducao = REDUCAO_DA_CENA.inicial;
@@ -161,15 +184,16 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     }
   }
 
-  function progressoDaTroca(agora) {
-    if (!troca.emAndamento) return 1;
+  function atualizarVoragem(agora) {
+    if (!troca.emAndamento) return;
 
-    const progresso = Math.min((agora - troca.inicio) / troca.duracao, 1);
-    if (progresso === 1) {
-      troca.emAndamento = false;
-      troca.origem = troca.destino;
+    const ms = Math.max(agora - troca.inicio, 0);
+    if (ms < TEMPOS.total) {
+      voragem = calcularVoragem(ms);
+      return;
     }
-    return suavizar(progresso);
+    Object.assign(troca, { origem: troca.destino, emAndamento: false });
+    voragem = SEM_VORAGEM;
   }
 
   // O buraco negro se desloca um pouco no sentido contrário ao do mouse
@@ -177,7 +201,7 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     return {
       x: enquadramento.x - interacao.camera.horizontal * DESLOCAMENTO_COM_O_MOUSE,
       y: enquadramento.y - interacao.camera.vertical * DESLOCAMENTO_COM_O_MOUSE,
-      tamanho: enquadramento.escala,
+      tamanho: enquadramento.escala * voragem.tamanho,
       ...posicionarCamera(interacao.camera),
     };
   }
@@ -199,13 +223,17 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
 
   function desenharGrao(agora) {
     const { programa, uniforms } = grao;
+    const { x, y } = verBuracoNegro();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(programa);
     gl.uniform2f(uniforms.uResolucao, canvas.width, canvas.height);
     gl.uniform2f(uniforms.uColuna, coluna.centro, coluna.metade);
     gl.uniform3fv(uniforms.uOndas, interacao.ondasParaOShader(agora));
-    gl.uniform1f(uniforms.uProgresso, progressoDaTroca(agora));
+    gl.uniform2f(uniforms.uBuraco, x, innerHeight - y);
+    gl.uniform1f(uniforms.uVoragem, voragem.forca);
+    gl.uniform1f(uniforms.uTempo, tempoDoDisco);
+    gl.uniform1f(uniforms.uProgresso, voragem.frente);
     gl.uniform1f(uniforms.uTemaDeOrigem, troca.origem);
     gl.uniform1f(uniforms.uTemaDeDestino, troca.destino);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -220,16 +248,11 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     const segundos = Math.min(Math.max(agora - quadroAnterior, 0) / MS_POR_SEGUNDO, INTERVALO_MAXIMO_S);
     quadroAnterior = agora;
     interacao.atualizar(segundos);
-    tempoDoDisco += segundos * RAPIDEZ_DO_DISCO;
+    atualizarVoragem(agora);
+    tempoDoDisco += segundos * RAPIDEZ_DO_DISCO * (1 + ACELERACAO_DO_DISCO * voragem.forca);
     reduzirCenaSeEstiverLento(segundos);
     desenhar(agora);
     requestAnimationFrame(animar);
-  }
-
-  // Com "reduzir movimento", o fundo fica parado e só acompanha a troca de tema
-  function desenharTrocaDeTema(agora) {
-    desenhar(agora);
-    if (troca.emAndamento) requestAnimationFrame(desenharTrocaDeTema);
   }
 
   addEventListener("resize", () => {
@@ -238,18 +261,24 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
   });
 
   ajustarAoTamanhoDaTela();
-  requestAnimationFrame(animado ? animar : desenharTrocaDeTema);
+  requestAnimationFrame(animado ? animar : desenhar); // com "reduzir movimento", o fundo fica parado
 
   return {
-    trocarTema(novoTema, duracaoMs) {
+    trocarTema(novoTema) {
+      const tema = valorDoTema(novoTema);
+      Object.assign(troca, { origem: tema, destino: tema });
+      if (!animado) requestAnimationFrame(desenhar);
+    },
+    /** Começa a troca de tema animada e devolve onde está o buraco negro na tela. */
+    engolir(novoTema) {
       Object.assign(troca, {
         origem: troca.destino,
         destino: valorDoTema(novoTema),
         inicio: performance.now(),
-        duracao: duracaoMs,
         emAndamento: true,
       });
-      if (!animado) requestAnimationFrame(desenharTrocaDeTema);
+      const { x, y } = verBuracoNegro();
+      return { x, y };
     },
   };
 }
@@ -260,7 +289,10 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
  * definida no CSS. O resto da página continua funcionando.
  */
 export function iniciarFundo({ canvas, coluna, temaInicial, animado = true }) {
-  const fundoLiso = { trocarTema() {} };
+  const fundoLiso = {
+    trocarTema() {},
+    engolir: () => ({ x: innerWidth / 2, y: innerHeight / 2 }), // sem buraco negro, a página some no centro
+  };
   const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
   if (!gl) {
     canvas.remove();

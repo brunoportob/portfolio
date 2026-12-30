@@ -4,11 +4,9 @@ import { iniciarComentarios } from "./comentarios.js";
 import { iniciarFundo } from "./fundo.js";
 import { iniciarIdioma } from "./idioma.js";
 import { iniciarProjetos } from "./projetos.js";
+import { engolirPagina } from "./voragem.js";
 
 const CHAVE_DO_TEMA = "tema"; // a mesma usada pelo script inline no <head>
-const DURACAO_DA_TROCA_MS = 1400; // "dissolver" do fundo
-const MOMENTO_DE_TROCAR_O_TEXTO_MS = 650; // o texto troca de cor enquanto está escondido
-const TROCA_INSTANTANEA_MS = 1;
 
 const raiz = document.documentElement;
 const prefereMenosMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -25,14 +23,6 @@ function preencherAnoDoRodape() {
   document.getElementById("ano").textContent = new Date().getFullYear();
 }
 
-// Cada bloco volta com um pequeno atraso, de cima para baixo
-function prepararCascataDoTexto() {
-  document.querySelectorAll(".nav-inner, .intro, .shot, .block, .footer-inner").forEach((bloco, posicao) => {
-    bloco.classList.add("fade");
-    bloco.style.setProperty("--i", posicao);
-  });
-}
-
 function temaOposto() {
   return raiz.dataset.theme === "dark" ? "light" : "dark";
 }
@@ -43,23 +33,19 @@ function aplicarTema(tema) {
 }
 
 function trocarTemaSemAnimacao(novoTema) {
-  fundo.trocarTema(novoTema, TROCA_INSTANTANEA_MS);
+  fundo.trocarTema(novoTema);
   aplicarTema(novoTema);
 }
 
-function trocarTemaComAnimacao(novoTema) {
+// O buraco negro engole a página e a devolve no outro tema
+async function trocarTemaComAnimacao(novoTema) {
   trocaEmAndamento = true;
-  fundo.trocarTema(novoTema, DURACAO_DA_TROCA_MS);
-  document.body.classList.add("trocando");
-
-  setTimeout(() => {
-    aplicarTema(novoTema);
-    document.body.classList.remove("trocando");
-  }, MOMENTO_DE_TROCAR_O_TEXTO_MS);
-
-  setTimeout(() => {
+  try {
+    const buraco = fundo.engolir(novoTema);
+    await engolirPagina({ buraco, aoEsvaziar: () => aplicarTema(novoTema) });
+  } finally {
     trocaEmAndamento = false;
-  }, DURACAO_DA_TROCA_MS);
+  }
 }
 
 function aoClicarNoBotaoDeTema() {
@@ -82,7 +68,6 @@ function irParaASecaoDoEndereco() {
 }
 
 preencherAnoDoRodape();
-prepararCascataDoTexto();
 iniciarBarra();
 if (document.getElementById("projetos")) iniciarProjetos();
 if (document.getElementById("formulario")) iniciarContato();
