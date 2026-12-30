@@ -4,7 +4,7 @@ import { iniciarComentarios } from "./comentarios.js";
 import { iniciarFundo } from "./fundo.js";
 import { iniciarIdioma } from "./idioma.js";
 import { iniciarProjetos } from "./projetos.js";
-import { engolirPagina } from "./voragem.js";
+import { engolirPagina, prepararVoragem } from "./voragem.js";
 
 const CHAVE_DO_TEMA = "tema"; // a mesma usada pelo script inline no <head>
 
@@ -41,8 +41,15 @@ function trocarTemaSemAnimacao(novoTema) {
 async function trocarTemaComAnimacao(novoTema) {
   trocaEmAndamento = true;
   try {
-    const buraco = fundo.engolir(novoTema);
-    await engolirPagina({ buraco, aoEsvaziar: () => aplicarTema(novoTema) });
+    const temaDeOrigem = raiz.dataset.theme;
+    const inicio = fundo.engolir(novoTema);
+    await engolirPagina({
+      verBuraco: fundo.verBuraco,
+      inicio,
+      temaDeOrigem,
+      temaDeDestino: novoTema,
+      aoEsvaziar: () => aplicarTema(novoTema),
+    });
   } finally {
     trocaEmAndamento = false;
   }
@@ -74,4 +81,5 @@ if (document.getElementById("formulario")) iniciarContato();
 iniciarIdioma(); // depois dos projetos, para traduzir também os destaques
 iniciarComentarios();
 irParaASecaoDoEndereco();
+if (!prefereMenosMovimento) prepararVoragem();
 document.querySelector(".theme-toggle").addEventListener("click", aoClicarNoBotaoDeTema);

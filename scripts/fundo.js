@@ -3,8 +3,9 @@
 // espalhando a nova cor pela tela.
 
 import { criarInteracao } from "./interacao.js";
-import { SHADER_DA_CENA, SHADER_DE_VERTICE, SHADER_DO_GRAO } from "./shaders.js";
+import { DISTANCIA_DA_CAMERA, DISTANCIA_FOCAL, SHADER_DA_CENA, SHADER_DE_VERTICE, SHADER_DO_GRAO } from "./shaders.js";
 import { TEMPOS } from "./voragem.js";
+import { criarPrograma } from "./webgl.js";
 
 const TEMA_ESCURO = 0;
 const TEMA_CLARO = 1;
@@ -25,43 +26,21 @@ const QUADRO_LENTO_S = 0.04; // 30 quadros por segundo ainda é aceitável: há 
 
 const LARGURA_LATERAL_MINIMA = 220; // px livres ao lado do texto para o buraco negro caber ali
 
-const INCHACO = 0.3; // quanto o buraco negro cresce enquanto engole a página
+const INCHACO = 0.55; // quanto o buraco negro cresce enquanto engole a página
 const TAMANHO_MINIMO = 0.01; // no colapso, vira um ponto
-const ACELERACAO_DO_DISCO = 4;
+const ACELERACAO_DO_DISCO = 3;
+const ABERTURA_DO_DISCO = 0.2; // radianos: a câmera sobe e mostra mais o disco enquanto ele puxa
+const ALCANCE_DA_ESCURIDAO = 3.4; // raios da sombra: no tema claro, o espaço em volta escurece
+// Raio da sombra na imagem: a luz que passa a menos de 2,6 raios do horizonte não escapa
+const RAIO_DA_SOMBRA = (2.6 * DISTANCIA_FOCAL) / DISTANCIA_DA_CAMERA;
 
 const limitar = (valor) => Math.min(Math.max(valor, 0), 1);
 const suavizar = (progresso) => 0.5 - 0.5 * Math.cos(Math.PI * progresso);
 const desacelerar = (progresso) => 1 - (1 - progresso) ** 3;
 const valorDoTema = (tema) => (tema === "light" ? TEMA_CLARO : TEMA_ESCURO);
 
-function compilarShader(gl, tipo, codigo) {
-  const shader = gl.createShader(tipo);
-  gl.shaderSource(shader, codigo);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    throw new Error(`Shader não compilou: ${gl.getShaderInfoLog(shader)}`);
-  }
-  return shader;
-}
-
-function localizarUniforms(gl, programa) {
-  const quantidade = gl.getProgramParameter(programa, gl.ACTIVE_UNIFORMS);
-  const nomes = Array.from({ length: quantidade }, (_, indice) =>
-    gl.getActiveUniform(programa, indice).name.replace("[0]", "")
-  );
-  return Object.fromEntries(nomes.map((nome) => [nome, gl.getUniformLocation(programa, nome)]));
-}
-
-function criarPrograma(gl, shaderDeFragmento) {
-  const programa = gl.createProgram();
-  gl.attachShader(programa, compilarShader(gl, gl.VERTEX_SHADER, SHADER_DE_VERTICE));
-  gl.attachShader(programa, compilarShader(gl, gl.FRAGMENT_SHADER, shaderDeFragmento));
-  gl.bindAttribLocation(programa, 0, "aPosicao");
-  gl.linkProgram(programa);
-  if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) {
-    throw new Error(`Programa WebGL não ligou: ${gl.getProgramInfoLog(programa)}`);
-  }
-  return { programa, uniforms: localizarUniforms(gl, programa) };
+function criarProgramaDeTelaCheia(gl, fragmento) {
+  return criarPrograma(gl, { vertice: SHADER_DE_VERTICE, fragmento, atributos: ["aPosicao"] });
 }
 
 // Um único triângulo que cobre a tela inteira, usado pelas duas passadas
@@ -137,8 +116,8 @@ function calcularVoragem(ms) {
 const SEM_VORAGEM = { tamanho: 1, forca: 0, frente: 1 };
 
 function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
-  const cena = criarPrograma(gl, SHADER_DA_CENA);
-  const grao = criarPrograma(gl, SHADER_DO_GRAO);
+  const cena = criarProgramaDeTelaCheia(gl, SHADER_DA_CENA);
+  const grao = criarProgramaDeTelaCheia(gl, SHADER_DO_GRAO);
   criarTrianguloDeTelaCheia(gl);
   const telaDaCena = criarTelaDaCena(gl);
   const interacao = criarInteracao();
@@ -198,11 +177,16 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
 
   // O buraco negro se desloca um pouco no sentido contrário ao do mouse
   function verBuracoNegro() {
+    const { inclinacao, giro } = posicionarCamera(interacao.camera);
+    const tamanho = enquadramento.escala * voragem.tamanho;
     return {
       x: enquadramento.x - interacao.camera.horizontal * DESLOCAMENTO_COM_O_MOUSE,
       y: enquadramento.y - interacao.camera.vertical * DESLOCAMENTO_COM_O_MOUSE,
-      tamanho: enquadramento.escala * voragem.tamanho,
-      ...posicionarCamera(interacao.camera),
+      tamanho,
+      raio: tamanho * RAIO_DA_SOMBRA,
+      escuridao: tamanho * RAIO_DA_SOMBRA * ALCANCE_DA_ESCURIDAO * voragem.forca,
+      inclinacao: inclinacao + ABERTURA_DO_DISCO * voragem.forca,
+      giro,
     };
   }
 
@@ -218,12 +202,13 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     gl.uniform1f(uniforms.uTempo, tempoDoDisco);
     gl.uniform1f(uniforms.uInclinacao, inclinacao);
     gl.uniform1f(uniforms.uGiro, giro);
+    gl.uniform1f(uniforms.uForca, voragem.forca);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   function desenharGrao(agora) {
     const { programa, uniforms } = grao;
-    const { x, y } = verBuracoNegro();
+    const { x, y, raio, escuridao } = verBuracoNegro();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(programa);
@@ -231,6 +216,8 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
     gl.uniform2f(uniforms.uColuna, coluna.centro, coluna.metade);
     gl.uniform3fv(uniforms.uOndas, interacao.ondasParaOShader(agora));
     gl.uniform2f(uniforms.uBuraco, x, innerHeight - y);
+    gl.uniform1f(uniforms.uSombra, raio);
+    gl.uniform1f(uniforms.uEscuridao, escuridao);
     gl.uniform1f(uniforms.uVoragem, voragem.forca);
     gl.uniform1f(uniforms.uTempo, tempoDoDisco);
     gl.uniform1f(uniforms.uProgresso, voragem.frente);
@@ -269,7 +256,7 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
       Object.assign(troca, { origem: tema, destino: tema });
       if (!animado) requestAnimationFrame(desenhar);
     },
-    /** Começa a troca de tema animada e devolve onde está o buraco negro na tela. */
+    /** Começa a troca de tema animada e devolve o instante do início. */
     engolir(novoTema) {
       Object.assign(troca, {
         origem: troca.destino,
@@ -277,9 +264,9 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
         inicio: performance.now(),
         emAndamento: true,
       });
-      const { x, y } = verBuracoNegro();
-      return { x, y };
+      return troca.inicio;
     },
+    verBuraco: verBuracoNegro,
   };
 }
 
@@ -291,7 +278,9 @@ function criarFundo({ gl, canvas, elementoDaColuna, temaInicial, animado }) {
 export function iniciarFundo({ canvas, coluna, temaInicial, animado = true }) {
   const fundoLiso = {
     trocarTema() {},
-    engolir: () => ({ x: innerWidth / 2, y: innerHeight / 2 }), // sem buraco negro, a página some no centro
+    engolir: () => performance.now(),
+    // sem buraco negro, a página some no centro
+    verBuraco: () => ({ x: innerWidth / 2, y: innerHeight / 2, raio: 40, escuridao: 0, giro: 0, inclinacao: 0.3 }),
   };
   const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
   if (!gl) {

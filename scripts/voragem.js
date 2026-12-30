@@ -1,25 +1,27 @@
-// Troca de tema: o buraco negro engole a página em pedaços e a devolve no outro tema.
-// Aqui ficam os tempos e o movimento dos pedaços; o buraco negro é desenhado em fundo.js.
+// Troca de tema: a página se desfaz em código, o buraco negro engole tudo e devolve no
+// outro tema. Aqui ficam os tempos e o que acontece com os elementos da página; o buraco
+// negro é desenhado em fundo.js e os caracteres em codigo.js.
 
-/** Tudo em milissegundos, a partir do clique. */
+import { montarPontos, prepararChuvaDeCodigo } from "./codigo.js";
+
+/** Tudo em milissegundos, a partir do clique. "sorteio" é o atraso que varia por caractere. */
 export const TEMPOS = {
-  queda: { inicio: 0, atrasoMaximo: 400, duracao: 750 },
-  inchaco: { inicio: 0, duracao: 1100 },
-  colapso: { inicio: 1100, duracao: 250 },
-  trocaDoTema: 1350, // nada da página está à vista neste momento
-  frente: { inicio: 1320, duracao: 800 }, // a nova cor se espalha a partir do buraco negro
-  renascimento: { inicio: 1350, duracao: 800 },
-  devolucao: { inicio: 1450, atrasoMaximo: 350, duracao: 750 },
-  total: 2600,
+  decifrar: { inicio: 0, atrasoMaximo: 300, duracao: 120 }, // a página vira código
+  queda: { inicio: 300, atrasoMaximo: 450, sorteio: 150, duracao: 800 },
+  inchaco: { inicio: 0, duracao: 1400 },
+  colapso: { inicio: 1640, duracao: 220 },
+  trocaDoTema: 1850, // nada da página está à vista neste momento
+  frente: { inicio: 1830, duracao: 750 }, // a nova cor se espalha a partir do buraco negro
+  renascimento: { inicio: 1860, duracao: 750 },
+  devolucao: { inicio: 1950, atrasoMaximo: 350, sorteio: 120, duracao: 750 },
+  recompor: 180, // o código vira página de novo
+  total: 3400,
 };
 
 const REGIOES = "header, main, footer";
-// Pedaços que caem inteiros; o resto do texto cai palavra por palavra
+// Pedaços que viram um bloco de código; o resto do texto se desfaz palavra por palavra
 const PECAS_INTEIRAS = "img, svg, input, textarea, button, iframe, .cta, .tag, .search, fieldset label";
 const QUEBRAS = /(\s+)|(?<=-)/; // também depois do hífen, onde o navegador pode mudar de linha
-const VOLTA = 2.2; // radianos percorridos em volta do buraco negro durante a queda
-const PASSOS_DO_CAMINHO = 14;
-const ESTICAMENTO = 1.6; // quanto a peça se alonga na direção do buraco negro
 const TRANSPARENTE = "rgba(0, 0, 0, 0)";
 
 const raiz = document.documentElement;
@@ -77,43 +79,34 @@ function listarMolduras() {
   });
 }
 
-function medirPeca(elemento, buraco) {
-  const { left, top, width, height } = elemento.getBoundingClientRect();
-  const x = left + width / 2 - buraco.x;
-  const y = top + height / 2 - buraco.y;
-  return { elemento, x, y, raio: Math.hypot(x, y), angulo: Math.atan2(y, x) };
+// 0 = colado no buraco negro, 1 = no canto mais distante: quem está perto cai primeiro
+function criarMedidorDeProximidade({ x, y }) {
+  const alcance = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  return (pontoX, pontoY) => Math.min(Math.hypot(pontoX - x, pontoY - y) / alcance, 1);
 }
 
-// queda: 0 = no lugar, 1 = dentro do buraco negro
-function posicaoNaEspiral({ x, y, raio, angulo }, queda) {
-  const raioAtual = raio * (1 - queda);
-  const anguloAtual = angulo + VOLTA * queda * queda;
-  const tamanho = Math.max(1 - queda, 0.01) ** 0.7;
-  const alongamento = 1 + ESTICAMENTO * Math.sin(Math.PI * queda);
-  const deslocamentoX = Math.cos(anguloAtual) * raioAtual - x;
-  const deslocamentoY = Math.sin(anguloAtual) * raioAtual - y;
-  return {
-    transform:
-      `translate(${deslocamentoX.toFixed(1)}px, ${deslocamentoY.toFixed(1)}px) rotate(${anguloAtual.toFixed(3)}rad) ` +
-      `scale(${(tamanho * alongamento).toFixed(3)}, ${(tamanho / alongamento).toFixed(3)}) rotate(${-angulo.toFixed(3)}rad)`,
-    opacity: Math.min(1, (1 - queda) * 5),
-  };
+function medirPeca(elemento, medirProximidade) {
+  const area = elemento.getBoundingClientRect();
+  const proximidade = medirProximidade(area.left + area.width / 2, area.top + area.height / 2);
+  const ehPalavra = elemento.localName === "palavra-solta";
+  const letra = ehPalavra ? parseFloat(getComputedStyle(elemento).fontSize) : undefined;
+  return { elemento, area, letra, proximidade };
 }
 
-// As peças mais próximas do buraco negro saem do lugar primeiro
-function criarCaminho(peca, alcance) {
-  const proximidade = Math.min(peca.raio / alcance, 1);
-  const { queda, devolucao, total } = TEMPOS;
-  const passos = Array.from({ length: PASSOS_DO_CAMINHO + 1 }, (_, indice) => indice / PASSOS_DO_CAMINHO);
-  const quadro = (fase, passo, quantoCaiu) => ({
-    ...posicaoNaEspiral(peca, quantoCaiu),
-    offset: (fase.inicio + proximidade * fase.atrasoMaximo + passo * fase.duracao) / total,
+// O elemento some enquanto o seu código aparece no mesmo lugar, e o contrário na volta
+function esconderPeca({ elemento, proximidade }) {
+  const { decifrar, devolucao, recompor, total } = TEMPOS;
+  const some = decifrar.inicio + proximidade * decifrar.atrasoMaximo;
+  const volta = devolucao.inicio + proximidade * devolucao.atrasoMaximo + devolucao.sorteio + devolucao.duracao;
+  const quadros = [
+    [0, some],
+    [some + decifrar.duracao, volta],
+    [volta + recompor, total],
+  ].flatMap(([de, ate], fase) => {
+    const opacity = fase === 1 ? 0 : 1;
+    return [{ opacity, offset: de / total }, { opacity, offset: Math.min(ate / total, 1) }];
   });
-
-  const ida = passos.map((passo) => quadro(queda, passo, passo ** 2.4)); // acelera ao cair
-  const volta = passos.map((passo) => quadro(devolucao, passo, (1 - passo) ** 2.4)); // freia ao chegar
-  const parada = { transform: "none", opacity: 1 };
-  return [{ ...parada, offset: 0 }, ...ida, ...volta, { ...parada, offset: 1 }];
+  return elemento.animate(quadros, total);
 }
 
 function apagarMoldura(moldura) {
@@ -122,12 +115,13 @@ function apagarMoldura(moldura) {
     backgroundColor: TRANSPARENTE,
     backdropFilter: "blur(0px)",
   };
+  const { queda, devolucao, total } = TEMPOS;
   return moldura.animate(
     [
-      { ...semMoldura, offset: 0.18 },
-      { ...semMoldura, offset: 0.78 },
+      { ...semMoldura, offset: queda.inicio / total },
+      { ...semMoldura, offset: (devolucao.inicio + devolucao.duracao) / total },
     ],
-    TEMPOS.total
+    total
   );
 }
 
@@ -135,19 +129,29 @@ function impedirRolagem(evento) {
   evento.preventDefault();
 }
 
+let chuva;
+
+/** Compila os shaders antes do primeiro clique, para ele não engasgar. */
+export function prepararVoragem() {
+  chuva ??= prepararChuvaDeCodigo();
+}
+
 /**
- * Leva o que está na tela até o buraco negro e traz de volta.
+ * Desfaz em código o que está na tela, leva até o buraco negro e traz de volta.
  * `aoEsvaziar` roda quando a página está vazia: é a hora de trocar o tema.
  */
-export async function engolirPagina({ buraco, aoEsvaziar }) {
+export async function engolirPagina({ verBuraco, inicio, temaDeOrigem, temaDeDestino, aoEsvaziar }) {
+  prepararVoragem();
+  const linhasDeCodigo = chuva.lerCodigoFonte();
   const molduras = listarMolduras();
   const inteiras = listarPecasInteiras();
   const separados = listarTextosSoltos().map(separarEmPalavras);
   const palavras = separados.flatMap(({ trecho }) => [...trecho.children]);
 
   // Todas as medidas antes da primeira animação, para o navegador calcular a página uma vez só
-  const pecas = [...inteiras, ...palavras].map((elemento) => medirPeca(elemento, buraco));
-  const alcance = Math.max(...pecas.map(({ raio }) => raio), 1);
+  const medirProximidade = criarMedidorDeProximidade(verBuraco());
+  const pecas = [...inteiras, ...palavras].map((elemento) => medirPeca(elemento, medirProximidade));
+  const pontos = montarPontos({ pecas, linhasDeCodigo, medirProximidade });
 
   raiz.classList.add("engolindo");
   addEventListener("wheel", impedirRolagem, { passive: false });
@@ -155,9 +159,10 @@ export async function engolirPagina({ buraco, aoEsvaziar }) {
   const hora = setTimeout(aoEsvaziar, TEMPOS.trocaDoTema);
 
   try {
+    chuva.chover({ pontos, tempos: TEMPOS, temaDeOrigem, temaDeDestino, inicio, verBuraco });
     const animacoes = [
       ...molduras.map(apagarMoldura),
-      ...pecas.map((peca) => peca.elemento.animate(criarCaminho(peca, alcance), TEMPOS.total)),
+      ...pecas.map(esconderPeca),
     ];
     // Todas contam a partir de agora, como o buraco negro, mesmo se o navegador demorar a desenhar
     animacoes.forEach((animacao) => {
