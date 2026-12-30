@@ -110,8 +110,8 @@ export const INGLES = new Map([
   ["Desenvolvo", "I build"],
   ["sistemas web, aplicativos, sites e integrações com IA", "web systems, mobile apps, websites and AI integrations"],
   [
-    ", do modelo de dados à interface e à publicação. Aqui estão os projetos que já construí, de sistemas que substituíram planilhas a conectores que ligam o Claude às ferramentas do dia a dia.",
-    ", from data model to interface and deployment. Here are the projects I have built, from systems that replaced spreadsheets to connectors that link Claude to everyday tools.",
+    ". Faço o projeto inteiro: banco de dados, interface e publicação. Aqui você vê o que já construí e como cada projeto foi feito.",
+    ". I handle the whole project: database, interface and deployment. Here you can see what I have built and how each project was made.",
   ],
   ["Ver projetos", "View projects"],
   ["Entrar em contato", "Get in touch"],
