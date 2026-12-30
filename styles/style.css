@@ -236,7 +236,8 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 
 /* Blocos */
 .block { padding: 40px 0; border-top: 1px solid var(--line); }
-.block h2 {
+.block h2,
+.intro-stack h2 {
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 400;
@@ -527,6 +528,9 @@ button.over-image:disabled { opacity: .35; cursor: default; }
 .techs { display: flex; flex-wrap: wrap; gap: 8px; }
 .techs li { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; }
 
+.intro-stack { margin-top: 56px; }
+.intro-stack h2 { margin-bottom: 12px; }
+
 /* Stack: nomes passando sem parar (scripts/faixa.js); sem movimento, quebram em linhas */
 .marquee-items { display: flex; flex-wrap: wrap; gap: 20px 40px; list-style: none; }
 .marquee li { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; transition: color .15s; }
@@ -611,6 +615,7 @@ button.over-image:disabled { opacity: .35; cursor: default; }
   .form { grid-template-columns: 1fr; padding: 16px; }
   .intro { padding: 56px 0 40px; }
   .intro h1 { font-size: 30px; }
+  .intro-stack { margin-top: 40px; }
   .brand { display: none; } /* o nome já abre a página, logo abaixo */
   .nav-inner { column-gap: 8px; }
   .nav-links { gap: 12px; margin-left: 0; font-size: 13px; }
