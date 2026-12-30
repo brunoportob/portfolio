@@ -1,22 +1,27 @@
 // O que cada página de projeto conta além do que já está no index.html.
 // Cada texto é um par [português, inglês]; quem monta as páginas é o gerar-paginas.mjs.
 //
-// sobre: parágrafos · recursos: o que o projeto faz, [título, explicação]
-// porDentro: decisões técnicas, [título, explicação] 
-// fluxo: opcional, o caminho em passos curtos · imagens: opcional, em images/projetos/
+// problema: o que o projeto resolve · feito: o que eu fiz · fluxo: opcional, o caminho em passos curtos
+// stack: nomes da lista em tecnologias.mjs · recursos: o que o projeto faz, [título, explicação]
+// porDentro: como foi feito, [título, explicação]
+// imagens: em images/projetos/, na ordem, como <projeto>-1.webp, <projeto>-2.webp… A primeira tem
+// também uma versão de 640 x 400, <projeto>-mini.webp, usada nas listas. Sem largura e altura, 1600 x 1000.
 
 export const CONTEUDO = {
   "centro-de-administracao": {
     fluxo: [["Pessoa","Person"], ["Sistemas","Systems"], ["Papéis","Roles"], ["Histórico","History"]],
-    sobre: [
-      [
-        "Quando uma empresa tem vários sistemas, cada um com a sua lista de usuários, fica difícil responder a uma pergunta simples: quem tem acesso a quê?",
-        "When a company runs several systems, each with its own user list, a simple question becomes hard to answer: who has access to what?",
-      ],
-      [
-        "O Centro de Administração reúne essa resposta em um só lugar. Dali o administrador vê e muda os acessos de cada pessoa, sem entrar em um sistema de cada vez.",
-        "The Admin Center puts that answer in one place. From there, the administrator sees and changes each person's access without opening one system at a time.",
-      ],
+    problema: [
+      "Com vários sistemas, cada um com a sua lista de usuários, é difícil responder a uma pergunta simples: quem tem acesso a quê?",
+      "With several systems, each with its own user list, a simple question is hard to answer: who has access to what?",
+    ],
+    feito: [
+      "Criei um painel único para ver e mudar os acessos de cada pessoa em todos os sistemas, com histórico de cada alteração.",
+      "I built a single panel to see and change each person's access across every system, with a history of every change.",
+    ],
+    stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "edge", "postgresql", "zod", "vercel"],
+    imagens: [
+      { legenda: ["Contas, com os sistemas e o papel de cada pessoa. Dados fictícios.", "Accounts, with each person's systems and roles. Sample data."] },
+      { legenda: ["As mesmas pessoas, vistas por sistema e papel. Dados fictícios.", "The same people, viewed by system and role. Sample data."] },
     ],
     recursos: [
       [["Visão por pessoa", "View by person"], ["Todos os sistemas e papéis de alguém, juntos.", "All of someone's systems and roles, together."]],
@@ -32,15 +37,18 @@ export const CONTEUDO = {
 
   "pfsense-e-unifi-mcp": {
     fluxo: [["Você pergunta","You ask"], ["O Claude consulta","Claude queries"], ["A rede responde","The network answers"], ["Você recebe a análise","You get the analysis"]],
-    sobre: [
-      [
-        "Investigar um problema de rede costuma exigir várias telas: regras no firewall, clientes no Wi-Fi, registros em outro lugar.",
-        "Investigating a network problem usually takes several screens: firewall rules, Wi-Fi clients, logs somewhere else.",
-      ],
-      [
-        "São dois conectores MCP, um para o pfSense e outro para o UniFi. Com eles, a pergunta é feita em português ao Claude, que consulta os equipamentos e cruza as respostas.",
-        "These are two MCP connectors, one for pfSense and one for UniFi. With them, you ask Claude in plain language, and it queries the equipment and cross-checks the answers.",
-      ],
+    problema: [
+      "Investigar uma falha de rede costuma exigir várias telas: firewall, Wi-Fi e registros, cada um em um lugar.",
+      "Investigating a network failure usually takes several screens: firewall, Wi-Fi and logs, each in a different place.",
+    ],
+    feito: [
+      "Desenvolvi dois conectores MCP. A pergunta é feita em português ao Claude, que consulta os equipamentos e cruza as respostas, sem poder alterar nada.",
+      "I developed two MCP connectors. You ask Claude in plain language, and it queries the equipment and cross-checks the answers, unable to change anything.",
+    ],
+    stack: ["typescript", "nodejs", "mcp", "zod", "claude", "pfsense", "unifi"],
+    imagens: [
+      { legenda: ["Exemplo de diagnóstico por conversa. Ilustração com dados fictícios.", "Example of a diagnosis by conversation. Illustration with sample data."] },
+      { legenda: ["Resumo dos testes, feitos com equipamentos simulados.", "Summary of the tests, run against simulated equipment."] },
     ],
     recursos: [
       [["Firewall", "Firewall"], ["Regras, redirecionamentos de porta, endereços entregues e registros.", "Rules, port forwards, assigned addresses and logs."]],
@@ -58,15 +66,18 @@ export const CONTEUDO = {
 
   "planner-mcp": {
     fluxo: [["Você conta a tarefa","You describe the task"], ["O Claude organiza","Claude organizes it"], ["O Planner registra","Planner stores it"], ["A equipe acompanha","The team follows it"]],
-    sobre: [
-      [
-        "Registrar tarefas é o tipo de trabalho que todo mundo adia. O Planner MCP deixa isso para a conversa: basta contar ao Claude o que precisa ser feito.",
-        "Logging tasks is the kind of work everyone puts off. Planner MCP turns it into a conversation: just tell Claude what needs to be done.",
-      ],
-      [
-        "Ele cria a tarefa no Microsoft Planner, no plano e na coluna certos, e a equipe continua acompanhando tudo na ferramenta que já usa.",
-        "It creates the task in Microsoft Planner, in the right plan and column, and the team keeps following everything in the tool they already use.",
-      ],
+    problema: [
+      "Registrar tarefas é o trabalho que todo mundo adia, e o que não é registrado se perde.",
+      "Logging tasks is the work everyone puts off, and what is not logged gets lost.",
+    ],
+    feito: [
+      "Conectei o Claude ao Microsoft Planner. Basta contar o que precisa ser feito, e a tarefa entra no plano e na coluna certos.",
+      "I connected Claude to Microsoft Planner. Just say what needs to be done, and the task lands in the right plan and column.",
+    ],
+    stack: ["nextjs", "typescript", "mcp", "zod", "graph", "claude"],
+    imagens: [
+      { legenda: ["Da conversa à tarefa pronta. Ilustração com dados fictícios.", "From conversation to finished task. Illustration with sample data."] },
+      { legenda: ["A tarefa no quadro que a equipe já acompanha. Ilustração com dados fictícios.", "The task on the board the team already follows. Illustration with sample data."] },
     ],
     recursos: [
       [["Criar e atualizar", "Create and update"], ["Tarefas com descrição, prazo, rótulos e lista de verificação.", "Tasks with description, due date, labels and checklist."]],
@@ -81,23 +92,18 @@ export const CONTEUDO = {
   },
 
   mettabr: {
-    imagens: [
-      {
-        arquivo: "mettabr.webp",
-        largura: 1264,
-        altura: 632,
-        legenda: ["Página inicial do site", "The website's home page"],
-      },
+    problema: [
+      "Apresentar com clareza uma empresa de automação industrial a clientes de setores e idiomas diferentes.",
+      "Presenting an industrial automation company clearly to clients from different industries and languages.",
     ],
-    sobre: [
-      [
-        "Site institucional de uma empresa de automação e engenharia industrial, que substituiu o WordPress.",
-        "Company website for an industrial automation and engineering firm, which replaced WordPress.",
-      ],
-      [
-        "O visitante chega pelo setor em que atua ou pela solução que procura, e em qualquer página encontra um caminho curto para pedir orçamento.",
-        "Visitors arrive through their industry or the solution they need, and every page offers a short path to request a quote.",
-      ],
+    feito: [
+      "Refiz do zero o site, que antes era em WordPress. O visitante chega pelo setor ou pela solução, e em qualquer página encontra um caminho curto para pedir orçamento.",
+      "I rebuilt the website, previously on WordPress, from scratch. Visitors arrive by industry or by solution, and every page offers a short path to request a quote.",
+    ],
+    stack: ["react", "typescript", "vite", "tailwind", "query", "supabase", "postgresql", "animejs", "vercel"],
+    imagens: [
+      { legenda: ["Página inicial do site", "The website's home page"] },
+      { legenda: ["Página de uma solução", "A solution page"] },
     ],
     recursos: [
       [["Soluções e indústrias", "Solutions and industries"], ["Conteúdo organizado pelos dois caminhos que um cliente usa para procurar.", "Content organized along the two paths a client uses to search."]],
@@ -113,15 +119,18 @@ export const CONTEUDO = {
 
   supra: {
     fluxo: [["Pedido","Request"], ["Aprovação","Approval"], ["Compra","Purchase"], ["Recebimento","Delivery"], ["Conferência","Check"]],
-    sobre: [
-      [
-        "Um pedido de material passa por muita gente: quem precisa, quem aprova, quem compra, quem recebe e quem confere a nota. O SUPRA acompanha esse caminho inteiro.",
-        "A material request goes through many hands: who needs it, who approves, who buys, who receives and who checks the invoice. SUPRA follows that whole path.",
-      ],
-      [
-        "Ele substituiu um sistema antigo em PHP. Os registros anteriores foram limpos e importados, e continuam disponíveis para consulta.",
-        "It replaced an old PHP system. Previous records were cleaned up and imported, and are still available for reference.",
-      ],
+    problema: [
+      "Um pedido de material passa por quem precisa, aprova, compra, recebe e confere a nota. É fácil perder o rastro.",
+      "A material request goes through whoever needs it, approves, buys, receives and checks the invoice. It is easy to lose track.",
+    ],
+    feito: [
+      "Desenvolvi o sistema que acompanha esse caminho inteiro. Ele substituiu um sistema antigo em PHP, com os registros anteriores limpos e importados.",
+      "I developed the system that follows that whole path. It replaced an old PHP system, with previous records cleaned up and imported.",
+    ],
+    stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "edge", "postgresql", "zod", "graph", "vercel"],
+    imagens: [
+      { legenda: ["Requisições, com a etapa e o responsável de cada uma. Dados fictícios.", "Requests, with the step and person in charge of each. Sample data."] },
+      { legenda: ["Abertura de uma nova requisição.", "Opening a new request."] },
     ],
     recursos: [
       [["Requisição em grade", "Grid-style requests"], ["Os itens são preenchidos em linhas, com sugestão de unidades e fornecedores.", "Items are filled in as rows, with suggested units and suppliers."]],
@@ -139,29 +148,18 @@ export const CONTEUDO = {
   },
 
   "dna-day": {
-    imagens: [
-      {
-        arquivo: "dna-day.webp",
-        largura: 802,
-        altura: 470,
-        legenda: ["Capa da edição", "The edition's front page"],
-      },
-      {
-        arquivo: "dna-day-jogos.webp",
-        largura: 802,
-        altura: 470,
-        legenda: ["Um dos jogos: checagem de fatos", "One of the games: fact check"],
-      },
+    problema: [
+      "Apresentar um time na abertura de um evento de cultura sem cair em mais uma sequência de slides.",
+      "Introducing a team at the opening of a culture event without yet another slide deck.",
     ],
-    sobre: [
-      [
-        "Um jornal digital para apresentar um time na abertura de um evento de cultura. O site tem cara de impresso clássico, com manchetes, editorias e expediente.",
-        "A digital newspaper to introduce a team at the opening of a culture event. The site looks like a classic print edition, with headlines, sections and a masthead.",
-      ],
-      [
-        "Cada valor da empresa virou uma dinâmica curta, que o visitante joga no celular ou no computador, guiado por um mascote animado.",
-        "Each company value became a short activity that visitors play on their phone or computer, guided by an animated mascot.",
-      ],
+    feito: [
+      "Criei um jornal digital com cara de impresso clássico. Cada valor da empresa virou um jogo curto, guiado por um mascote animado.",
+      "I created a digital newspaper that looks like a classic print edition. Each company value became a short game, guided by an animated mascot.",
+    ],
+    stack: ["nextjs", "react", "typescript", "tailwind", "motion", "animejs", "supabase", "vercel"],
+    imagens: [
+      { legenda: ["Capa da edição", "The edition's front page"], largura: 802, altura: 470 },
+      { legenda: ["Um dos jogos: checagem de fatos", "One of the games: fact check"], largura: 802, altura: 470 },
     ],
     recursos: [
       [["Checagem de fatos", "Fact check"], ["Cartões para arrastar e decidir se a situação é jogo limpo ou falta.", "Cards to swipe, deciding whether a situation is fair play or a foul."]],
@@ -180,15 +178,19 @@ export const CONTEUDO = {
 
   "metta-experience": {
     fluxo: [["Comportamento","Behavior"], ["Evidência","Evidence"], ["Validação","Validation"], ["Moedas e níveis","Coins and levels"], ["Loja","Store"]],
-    sobre: [
-      [
-        "Um programa de cultura só funciona se as pessoas participam e confiam nas regras. O Metta Experience transforma comportamentos e treinamentos em moedas, níveis e recompensas.",
-        "A culture program only works if people take part and trust the rules. Metta Experience turns behaviors and training into coins, levels and rewards.",
-      ],
-      [
-        "O colaborador acompanha a sua jornada pelo aplicativo. O RH cuida do programa por um painel na web.",
-        "Employees follow their journey in the app. HR runs the program from a web dashboard.",
-      ],
+    problema: [
+      "Um programa de cultura só funciona se as pessoas participam e confiam nas regras.",
+      "A culture program only works if people take part and trust the rules.",
+    ],
+    feito: [
+      "Desenvolvi a plataforma que transforma comportamentos e treinamentos em moedas, níveis e recompensas: aplicativo para o colaborador, painel web para o RH.",
+      "I developed the platform that turns behaviors and training into coins, levels and rewards: an app for employees, a web dashboard for HR.",
+    ],
+    stack: ["react", "typescript", "vite", "tailwind", "expo", "reactnative", "supabase", "postgresql"],
+    imagens: [
+      { legenda: ["Início do colaborador, com o nível e a trilha. Dados fictícios.", "Employee home, with level and journey. Sample data."], largura: 1600, altura: 967 },
+      { legenda: ["Loja de resgates. Dados fictícios.", "Rewards store. Sample data."], largura: 1600, altura: 967 },
+      { legenda: ["As telas no celular. Dados fictícios.", "The screens on a phone. Sample data."] },
     ],
     recursos: [
       [["Evidências", "Evidence"], ["A pessoa registra o que fez, e o pedido passa por validação antes de pontuar.", "People record what they did, and it is validated before earning points."]],
@@ -207,15 +209,18 @@ export const CONTEUDO = {
 
   "agendamento-de-veiculos": {
     fluxo: [["Período","Dates"], ["Carro livre","Available car"], ["Reserva","Booking"], ["Saída","Departure"], ["Retorno","Return"]],
-    sobre: [
-      [
-        "Em uma frota compartilhada, o problema é saber qual carro está livre, quem está com ele e quando volta. O aplicativo responde às três perguntas no celular.",
-        "With a shared fleet, the problem is knowing which car is free, who has it and when it will be back. The app answers all three on your phone.",
-      ],
-      [
-        "A pessoa escolhe o período, vê os veículos disponíveis e faz o pedido. Na hora de usar, registra a saída e o retorno ali mesmo.",
-        "You pick the dates, see the available vehicles and send the request. When it is time to drive, you log departure and return right there.",
-      ],
+    problema: [
+      "Em uma frota compartilhada, o difícil é saber qual carro está livre, quem está com ele e quando volta.",
+      "With a shared fleet, the hard part is knowing which car is free, who has it and when it will be back.",
+    ],
+    feito: [
+      "Criei um aplicativo que responde às três perguntas no celular. A pessoa reserva pelo período e registra a saída e o retorno ali mesmo.",
+      "I created an app that answers all three on your phone. People book by dates and log departure and return right there.",
+    ],
+    stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "pwa", "supabase", "postgresql", "zod", "vercel"],
+    imagens: [
+      { legenda: ["Reservas e detalhes de uma viagem no celular. Dados fictícios.", "Bookings and trip details on a phone. Sample data."] },
+      { legenda: ["Veículos da frota no computador. Dados fictícios.", "Fleet vehicles on a computer. Sample data."] },
     ],
     recursos: [
       [["Busca por disponibilidade", "Availability search"], ["Só aparecem os veículos ativos e livres no período.", "Only active vehicles that are free in the period are shown."]],
@@ -226,21 +231,24 @@ export const CONTEUDO = {
     porDentro: [
       [["Sem reserva em dobro", "No double booking"], ["Quem impede dois agendamentos do mesmo carro no mesmo horário é o próprio banco de dados.", "The database itself prevents two bookings of the same car at the same time."]],
       [["Registro confiável", "Reliable records"], ["Quem registrou uma saída não pode alterá-la depois, e toda mudança de status entra no histórico.", "Whoever logs a departure cannot change it later, and every status change goes into the history."]],
-      [["Feito para o celular", "Built for mobile"], ["Aplicativo em Expo e React Native, com os dados no Supabase.", "An Expo and React Native app, with data on Supabase."]],
+      [["Feito para o celular", "Built for mobile"], ["Um web app que se instala pelo navegador, sem passar por loja de aplicativos.", "A web app installed from the browser, with no app store involved."]],
     ],
   },
 
   filipac: {
     fluxo: [["Visitante","Visitor"], ["Idioma","Language"], ["Assunto","Subject"], ["Contato","Contact"]],
-    sobre: [
-      [
-        "Site de um fabricante de máquinas de embalagem industrial, em português e inglês.",
-        "Website for an industrial packaging machine manufacturer, in Portuguese and English.",
-      ],
-      [
-        "Quem compra uma máquina também vai precisar de peças e de suporte. Por isso o contato já chega separado por assunto.",
-        "Whoever buys a machine will also need parts and support. That is why messages arrive already sorted by subject.",
-      ],
+    problema: [
+      "Apresentar um fabricante de máquinas em dois idiomas. Quem compra também vai precisar de peças e de suporte.",
+      "Presenting a machine manufacturer in two languages. Whoever buys will also need parts and support.",
+    ],
+    feito: [
+      "Desenvolvi o site em português e inglês, com a ficha do produto e um contato que já chega separado por assunto.",
+      "I developed the website in Portuguese and English, with the product sheet and messages that arrive already sorted by subject.",
+    ],
+    stack: ["react", "javascript", "vite", "formspree", "vercel"],
+    imagens: [
+      { legenda: ["Página inicial da versão completa. O endereço no ar está em manutenção.", "Home page of the full version. The live address is under maintenance."] },
+      { legenda: ["Apresentação do produto, na versão completa.", "Product presentation, in the full version."] },
     ],
     recursos: [
       [["Dois idiomas", "Two languages"], ["Português e inglês, com a troca no topo da página.", "Portuguese and English, with the switch at the top of the page."]],
@@ -253,15 +261,18 @@ export const CONTEUDO = {
 
   "gestao-de-ativos": {
     fluxo: [["Equipamento","Device"], ["QR Code","QR code"], ["Ficha","Record"], ["Histórico","History"]],
-    sobre: [
-      [
-        "Todo equipamento de TI tem uma história: quem usa, onde está, o que já foi feito nele. Sem um registro único, essa história se perde rápido.",
-        "Every piece of IT equipment has a history: who uses it, where it is, what has been done to it. Without a single record, that history gets lost quickly.",
-      ],
-      [
-        "Aqui cada equipamento tem uma ficha completa e um QR Code. Quem está na frente da máquina aponta a câmera e chega à ficha dela.",
-        "Here each device has a complete record and a QR code. Anyone standing in front of it points the camera and gets to its record.",
-      ],
+    problema: [
+      "Quem usa cada equipamento, onde ele está e o que já foi feito nele: sem um registro único, essa história se perde.",
+      "Who uses each device, where it is and what has been done to it: without a single record, that history gets lost.",
+    ],
+    feito: [
+      "Criei um inventário em que cada equipamento tem uma ficha completa e um QR Code. Basta apontar a câmera para chegar a ela.",
+      "I created an inventory where each device has a complete record and a QR code. Just point the camera to get to it.",
+    ],
+    stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "postgresql", "entra", "vercel"],
+    imagens: [
+      { legenda: ["Painel do inventário. Dados fictícios.", "Inventory dashboard. Sample data."] },
+      { legenda: ["Ficha de um equipamento, com o QR Code. Dados fictícios.", "A device record, with its QR code. Sample data."] },
     ],
     recursos: [
       [["Ficha do equipamento", "Device record"], ["Patrimônio, modelo, número de série, configuração, rede e foto.", "Asset tag, model, serial number, hardware, network and photo."]],
@@ -276,23 +287,18 @@ export const CONTEUDO = {
   },
 
   "roleta-de-premios": {
-    imagens: [
-      {
-        arquivo: "roleta-de-premios.webp",
-        largura: 1640,
-        altura: 969,
-        legenda: ["Modo tela cheia, para projetar no evento", "Full-screen mode, for projecting at the event"],
-      },
+    problema: [
+      "Um sorteio de brindes precisa prender a atenção de quem assiste e não pode falhar na hora.",
+      "A prize draw needs to hold the audience's attention and cannot fail on the spot.",
     ],
-    sobre: [
-      [
-        "Um sorteio de brindes precisa prender a atenção de quem assiste e não pode falhar na hora. A roleta é um aplicativo para Windows que funciona sem internet.",
-        "A prize draw needs to hold the audience's attention and cannot fail on the spot. The wheel is a Windows app that works without internet.",
-      ],
-      [
-        "Quem organiza cadastra os prêmios, ajusta as chances e projeta em tela cheia. Um toque na barra de espaço e ela gira.",
-        "The organizer adds the prizes, adjusts the odds and projects it in full screen. One tap on the space bar and it spins.",
-      ],
+    feito: [
+      "Desenvolvi um aplicativo para Windows que funciona sem internet. O organizador cadastra os prêmios, projeta em tela cheia e gira com a barra de espaço.",
+      "I developed a Windows app that works without internet. The organizer adds the prizes, projects it in full screen and spins it with the space bar.",
+    ],
+    stack: ["electron", "nodejs", "javascript", "html"],
+    imagens: [
+      { legenda: ["Modo tela cheia, para projetar no evento", "Full-screen mode, for projecting at the event"], largura: 1640, altura: 969 },
+      { legenda: ["Cadastro dos prêmios, na versão para navegador", "Adding the prizes, in the browser version"] },
     ],
     recursos: [
       [["Estoque de prêmios", "Prize stock"], ["Cada sorteio desconta uma unidade do item.", "Each draw takes one unit off the item."]],
@@ -309,15 +315,18 @@ export const CONTEUDO = {
 
   "work-sync": {
     fluxo: [["Horas do ponto","Clocked hours"], ["Projeto e etapa","Project and stage"], ["Fechamento do mês","Monthly closing"]],
-    sobre: [
-      [
-        "No fechamento do mês, a engenharia precisa saber quantas horas foram para cada projeto. Antes, isso era montado em planilhas.",
-        "At month's end, the engineering team needs to know how many hours went into each project. This used to be put together in spreadsheets.",
-      ],
-      [
-        "O Work Sync junta as duas pontas: as horas do ponto e a distribuição delas entre os projetos, no mesmo sistema.",
-        "Work Sync brings both ends together: clocked hours and how they are split across projects, in the same system.",
-      ],
+    problema: [
+      "No fechamento do mês, a engenharia montava em planilhas quantas horas foram para cada projeto.",
+      "At month's end, the engineering team used spreadsheets to work out how many hours went into each project.",
+    ],
+    feito: [
+      "Desenvolvi o sistema que junta as horas do ponto e a distribuição delas entre os projetos no mesmo lugar.",
+      "I developed the system that brings clocked hours and how they are split across projects into one place.",
+    ],
+    stack: ["react", "typescript", "vite", "tailwind", "shadcn", "query", "supabase", "postgresql", "zod", "vercel"],
+    imagens: [
+      { legenda: ["As horas de um dia distribuídas entre projetos. Dados fictícios.", "A day's hours split across projects. Sample data."] },
+      { legenda: ["Acompanhamento dos projetos. Dados fictícios.", "Project tracking. Sample data."] },
     ],
     recursos: [
       [["Horas do ponto", "Clocked hours"], ["A base do que cada pessoa tem para distribuir.", "The basis for what each person has to allocate."]],

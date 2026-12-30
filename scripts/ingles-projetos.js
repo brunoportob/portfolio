@@ -2,12 +2,12 @@
 
 export const INGLES_DOS_PROJETOS = [
   [
-    "Quando uma empresa tem vários sistemas, cada um com a sua lista de usuários, fica difícil responder a uma pergunta simples: quem tem acesso a quê?",
-    "When a company runs several systems, each with its own user list, a simple question becomes hard to answer: who has access to what?"
+    "Com vários sistemas, cada um com a sua lista de usuários, é difícil responder a uma pergunta simples: quem tem acesso a quê?",
+    "With several systems, each with its own user list, a simple question is hard to answer: who has access to what?"
   ],
   [
-    "O Centro de Administração reúne essa resposta em um só lugar. Dali o administrador vê e muda os acessos de cada pessoa, sem entrar em um sistema de cada vez.",
-    "The Admin Center puts that answer in one place. From there, the administrator sees and changes each person's access without opening one system at a time."
+    "Criei um painel único para ver e mudar os acessos de cada pessoa em todos os sistemas, com histórico de cada alteração.",
+    "I built a single panel to see and change each person's access across every system, with a history of every change."
   ],
   [
     "Visão por pessoa",
@@ -70,16 +70,24 @@ export const INGLES_DOS_PROJETOS = [
     "Roles"
   ],
   [
+    "Contas, com os sistemas e o papel de cada pessoa. Dados fictícios.",
+    "Accounts, with each person's systems and roles. Sample data."
+  ],
+  [
+    "As mesmas pessoas, vistas por sistema e papel. Dados fictícios.",
+    "The same people, viewed by system and role. Sample data."
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Centro%20de%20Administra%C3%A7%C3%A3o%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Centro%20de%20Administra%C3%A7%C3%A3o%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
   [
-    "Investigar um problema de rede costuma exigir várias telas: regras no firewall, clientes no Wi-Fi, registros em outro lugar.",
-    "Investigating a network problem usually takes several screens: firewall rules, Wi-Fi clients, logs somewhere else."
+    "Investigar uma falha de rede costuma exigir várias telas: firewall, Wi-Fi e registros, cada um em um lugar.",
+    "Investigating a network failure usually takes several screens: firewall, Wi-Fi and logs, each in a different place."
   ],
   [
-    "São dois conectores MCP, um para o pfSense e outro para o UniFi. Com eles, a pergunta é feita em português ao Claude, que consulta os equipamentos e cruza as respostas.",
-    "These are two MCP connectors, one for pfSense and one for UniFi. With them, you ask Claude in plain language, and it queries the equipment and cross-checks the answers."
+    "Desenvolvi dois conectores MCP. A pergunta é feita em português ao Claude, que consulta os equipamentos e cruza as respostas, sem poder alterar nada.",
+    "I developed two MCP connectors. You ask Claude in plain language, and it queries the equipment and cross-checks the answers, unable to change anything."
   ],
   [
     "Firewall",
@@ -162,16 +170,24 @@ export const INGLES_DOS_PROJETOS = [
     "You get the analysis"
   ],
   [
+    "Exemplo de diagnóstico por conversa. Ilustração com dados fictícios.",
+    "Example of a diagnosis by conversation. Illustration with sample data."
+  ],
+  [
+    "Resumo dos testes, feitos com equipamentos simulados.",
+    "Summary of the tests, run against simulated equipment."
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20pfSense%20e%20UniFi%20MCP%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20pfSense%20e%20UniFi%20MCP%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
   [
-    "Registrar tarefas é o tipo de trabalho que todo mundo adia. O Planner MCP deixa isso para a conversa: basta contar ao Claude o que precisa ser feito.",
-    "Logging tasks is the kind of work everyone puts off. Planner MCP turns it into a conversation: just tell Claude what needs to be done."
+    "Registrar tarefas é o trabalho que todo mundo adia, e o que não é registrado se perde.",
+    "Logging tasks is the work everyone puts off, and what is not logged gets lost."
   ],
   [
-    "Ele cria a tarefa no Microsoft Planner, no plano e na coluna certos, e a equipe continua acompanhando tudo na ferramenta que já usa.",
-    "It creates the task in Microsoft Planner, in the right plan and column, and the team keeps following everything in the tool they already use."
+    "Conectei o Claude ao Microsoft Planner. Basta contar o que precisa ser feito, e a tarefa entra no plano e na coluna certos.",
+    "I connected Claude to Microsoft Planner. Just say what needs to be done, and the task lands in the right plan and column."
   ],
   [
     "Criar e atualizar",
@@ -238,16 +254,24 @@ export const INGLES_DOS_PROJETOS = [
     "The team follows it"
   ],
   [
+    "Da conversa à tarefa pronta. Ilustração com dados fictícios.",
+    "From conversation to finished task. Illustration with sample data."
+  ],
+  [
+    "A tarefa no quadro que a equipe já acompanha. Ilustração com dados fictícios.",
+    "The task on the board the team already follows. Illustration with sample data."
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Planner%20MCP%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Planner%20MCP%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
   [
-    "Site institucional de uma empresa de automação e engenharia industrial, que substituiu o WordPress.",
-    "Company website for an industrial automation and engineering firm, which replaced WordPress."
+    "Apresentar com clareza uma empresa de automação industrial a clientes de setores e idiomas diferentes.",
+    "Presenting an industrial automation company clearly to clients from different industries and languages."
   ],
   [
-    "O visitante chega pelo setor em que atua ou pela solução que procura, e em qualquer página encontra um caminho curto para pedir orçamento.",
-    "Visitors arrive through their industry or the solution they need, and every page offers a short path to request a quote."
+    "Refiz do zero o site, que antes era em WordPress. O visitante chega pelo setor ou pela solução, e em qualquer página encontra um caminho curto para pedir orçamento.",
+    "I rebuilt the website, previously on WordPress, from scratch. Visitors arrive by industry or by solution, and every page offers a short path to request a quote."
   ],
   [
     "Soluções e indústrias",
@@ -302,16 +326,20 @@ export const INGLES_DOS_PROJETOS = [
     "The website's home page"
   ],
   [
+    "Página de uma solução",
+    "A solution page"
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20mettabr.com%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20mettabr.com%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
   [
-    "Um pedido de material passa por muita gente: quem precisa, quem aprova, quem compra, quem recebe e quem confere a nota. O SUPRA acompanha esse caminho inteiro.",
-    "A material request goes through many hands: who needs it, who approves, who buys, who receives and who checks the invoice. SUPRA follows that whole path."
+    "Um pedido de material passa por quem precisa, aprova, compra, recebe e confere a nota. É fácil perder o rastro.",
+    "A material request goes through whoever needs it, approves, buys, receives and checks the invoice. It is easy to lose track."
   ],
   [
-    "Ele substituiu um sistema antigo em PHP. Os registros anteriores foram limpos e importados, e continuam disponíveis para consulta.",
-    "It replaced an old PHP system. Previous records were cleaned up and imported, and are still available for reference."
+    "Desenvolvi o sistema que acompanha esse caminho inteiro. Ele substituiu um sistema antigo em PHP, com os registros anteriores limpos e importados.",
+    "I developed the system that follows that whole path. It replaced an old PHP system, with previous records cleaned up and imported."
   ],
   [
     "Requisição em grade",
@@ -406,16 +434,24 @@ export const INGLES_DOS_PROJETOS = [
     "Check"
   ],
   [
+    "Requisições, com a etapa e o responsável de cada uma. Dados fictícios.",
+    "Requests, with the step and person in charge of each. Sample data."
+  ],
+  [
+    "Abertura de uma nova requisição.",
+    "Opening a new request."
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20SUPRA%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20SUPRA%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
   [
-    "Um jornal digital para apresentar um time na abertura de um evento de cultura. O site tem cara de impresso clássico, com manchetes, editorias e expediente.",
-    "A digital newspaper to introduce a team at the opening of a culture event. The site looks like a classic print edition, with headlines, sections and a masthead."
+    "Apresentar um time na abertura de um evento de cultura sem cair em mais uma sequência de slides.",
+    "Introducing a team at the opening of a culture event without yet another slide deck."
   ],
   [
-    "Cada valor da empresa virou uma dinâmica curta, que o visitante joga no celular ou no computador, guiado por um mascote animado.",
-    "Each company value became a short activity that visitors play on their phone or computer, guided by an animated mascot."
+    "Criei um jornal digital com cara de impresso clássico. Cada valor da empresa virou um jogo curto, guiado por um mascote animado.",
+    "I created a digital newspaper that looks like a classic print edition. Each company value became a short game, guided by an animated mascot."
   ],
   [
     "Checagem de fatos",
@@ -502,12 +538,12 @@ export const INGLES_DOS_PROJETOS = [
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20DNA%20Day%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
   [
-    "Um programa de cultura só funciona se as pessoas participam e confiam nas regras. O Metta Experience transforma comportamentos e treinamentos em moedas, níveis e recompensas.",
-    "A culture program only works if people take part and trust the rules. Metta Experience turns behaviors and training into coins, levels and rewards."
+    "Um programa de cultura só funciona se as pessoas participam e confiam nas regras.",
+    "A culture program only works if people take part and trust the rules."
   ],
   [
-    "O colaborador acompanha a sua jornada pelo aplicativo. O RH cuida do programa por um painel na web.",
-    "Employees follow their journey in the app. HR runs the program from a web dashboard."
+    "Desenvolvi a plataforma que transforma comportamentos e treinamentos em moedas, níveis e recompensas: aplicativo para o colaborador, painel web para o RH.",
+    "I developed the platform that turns behaviors and training into coins, levels and rewards: an app for employees, a web dashboard for HR."
   ],
   [
     "Evidências",
@@ -598,16 +634,28 @@ export const INGLES_DOS_PROJETOS = [
     "Store"
   ],
   [
+    "Início do colaborador, com o nível e a trilha. Dados fictícios.",
+    "Employee home, with level and journey. Sample data."
+  ],
+  [
+    "Loja de resgates. Dados fictícios.",
+    "Rewards store. Sample data."
+  ],
+  [
+    "As telas no celular. Dados fictícios.",
+    "The screens on a phone. Sample data."
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Metta%20Experience%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Metta%20Experience%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
   [
-    "Em uma frota compartilhada, o problema é saber qual carro está livre, quem está com ele e quando volta. O aplicativo responde às três perguntas no celular.",
-    "With a shared fleet, the problem is knowing which car is free, who has it and when it will be back. The app answers all three on your phone."
+    "Em uma frota compartilhada, o difícil é saber qual carro está livre, quem está com ele e quando volta.",
+    "With a shared fleet, the hard part is knowing which car is free, who has it and when it will be back."
   ],
   [
-    "A pessoa escolhe o período, vê os veículos disponíveis e faz o pedido. Na hora de usar, registra a saída e o retorno ali mesmo.",
-    "You pick the dates, see the available vehicles and send the request. When it is time to drive, you log departure and return right there."
+    "Criei um aplicativo que responde às três perguntas no celular. A pessoa reserva pelo período e registra a saída e o retorno ali mesmo.",
+    "I created an app that answers all three on your phone. People book by dates and log departure and return right there."
   ],
   [
     "Busca por disponibilidade",
@@ -662,8 +710,8 @@ export const INGLES_DOS_PROJETOS = [
     "Built for mobile"
   ],
   [
-    "Aplicativo em Expo e React Native, com os dados no Supabase.",
-    "An Expo and React Native app, with data on Supabase."
+    "Um web app que se instala pelo navegador, sem passar por loja de aplicativos.",
+    "A web app installed from the browser, with no app store involved."
   ],
   [
     "Período",
@@ -686,16 +734,24 @@ export const INGLES_DOS_PROJETOS = [
     "Return"
   ],
   [
+    "Reservas e detalhes de uma viagem no celular. Dados fictícios.",
+    "Bookings and trip details on a phone. Sample data."
+  ],
+  [
+    "Veículos da frota no computador. Dados fictícios.",
+    "Fleet vehicles on a computer. Sample data."
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Agendamento%20de%20Ve%C3%ADculos%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Agendamento%20de%20Ve%C3%ADculos%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
   [
-    "Site de um fabricante de máquinas de embalagem industrial, em português e inglês.",
-    "Website for an industrial packaging machine manufacturer, in Portuguese and English."
+    "Apresentar um fabricante de máquinas em dois idiomas. Quem compra também vai precisar de peças e de suporte.",
+    "Presenting a machine manufacturer in two languages. Whoever buys will also need parts and support."
   ],
   [
-    "Quem compra uma máquina também vai precisar de peças e de suporte. Por isso o contato já chega separado por assunto.",
-    "Whoever buys a machine will also need parts and support. That is why messages arrive already sorted by subject."
+    "Desenvolvi o site em português e inglês, com a ficha do produto e um contato que já chega separado por assunto.",
+    "I developed the website in Portuguese and English, with the product sheet and messages that arrive already sorted by subject."
   ],
   [
     "Dois idiomas",
@@ -738,16 +794,24 @@ export const INGLES_DOS_PROJETOS = [
     "Contact"
   ],
   [
+    "Página inicial da versão completa. O endereço no ar está em manutenção.",
+    "Home page of the full version. The live address is under maintenance."
+  ],
+  [
+    "Apresentação do produto, na versão completa.",
+    "Product presentation, in the full version."
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Filipac%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Filipac%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
   [
-    "Todo equipamento de TI tem uma história: quem usa, onde está, o que já foi feito nele. Sem um registro único, essa história se perde rápido.",
-    "Every piece of IT equipment has a history: who uses it, where it is, what has been done to it. Without a single record, that history gets lost quickly."
+    "Quem usa cada equipamento, onde ele está e o que já foi feito nele: sem um registro único, essa história se perde.",
+    "Who uses each device, where it is and what has been done to it: without a single record, that history gets lost."
   ],
   [
-    "Aqui cada equipamento tem uma ficha completa e um QR Code. Quem está na frente da máquina aponta a câmera e chega à ficha dela.",
-    "Here each device has a complete record and a QR code. Anyone standing in front of it points the camera and gets to its record."
+    "Criei um inventário em que cada equipamento tem uma ficha completa e um QR Code. Basta apontar a câmera para chegar a ela.",
+    "I created an inventory where each device has a complete record and a QR code. Just point the camera to get to it."
   ],
   [
     "Ficha do equipamento",
@@ -806,16 +870,24 @@ export const INGLES_DOS_PROJETOS = [
     "Record"
   ],
   [
+    "Painel do inventário. Dados fictícios.",
+    "Inventory dashboard. Sample data."
+  ],
+  [
+    "Ficha de um equipamento, com o QR Code. Dados fictícios.",
+    "A device record, with its QR code. Sample data."
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Gest%C3%A3o%20de%20Ativos%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Gest%C3%A3o%20de%20Ativos%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
   [
-    "Um sorteio de brindes precisa prender a atenção de quem assiste e não pode falhar na hora. A roleta é um aplicativo para Windows que funciona sem internet.",
-    "A prize draw needs to hold the audience's attention and cannot fail on the spot. The wheel is a Windows app that works without internet."
+    "Um sorteio de brindes precisa prender a atenção de quem assiste e não pode falhar na hora.",
+    "A prize draw needs to hold the audience's attention and cannot fail on the spot."
   ],
   [
-    "Quem organiza cadastra os prêmios, ajusta as chances e projeta em tela cheia. Um toque na barra de espaço e ela gira.",
-    "The organizer adds the prizes, adjusts the odds and projects it in full screen. One tap on the space bar and it spins."
+    "Desenvolvi um aplicativo para Windows que funciona sem internet. O organizador cadastra os prêmios, projeta em tela cheia e gira com a barra de espaço.",
+    "I developed a Windows app that works without internet. The organizer adds the prizes, projects it in full screen and spins it with the space bar."
   ],
   [
     "Estoque de prêmios",
@@ -874,16 +946,20 @@ export const INGLES_DOS_PROJETOS = [
     "Full-screen mode, for projecting at the event"
   ],
   [
+    "Cadastro dos prêmios, na versão para navegador",
+    "Adding the prizes, in the browser version"
+  ],
+  [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Roleta%20de%20Pr%C3%AAmios%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",
     "https://wa.me/5524998543878?text=Hi%2C%20Bruno!%20I%20saw%20the%20Roleta%20de%20Pr%C3%AAmios%20project%20in%20your%20portfolio%20and%20I'd%20like%20to%20know%20more."
   ],
   [
-    "No fechamento do mês, a engenharia precisa saber quantas horas foram para cada projeto. Antes, isso era montado em planilhas.",
-    "At month's end, the engineering team needs to know how many hours went into each project. This used to be put together in spreadsheets."
+    "No fechamento do mês, a engenharia montava em planilhas quantas horas foram para cada projeto.",
+    "At month's end, the engineering team used spreadsheets to work out how many hours went into each project."
   ],
   [
-    "O Work Sync junta as duas pontas: as horas do ponto e a distribuição delas entre os projetos, no mesmo sistema.",
-    "Work Sync brings both ends together: clocked hours and how they are split across projects, in the same system."
+    "Desenvolvi o sistema que junta as horas do ponto e a distribuição delas entre os projetos no mesmo lugar.",
+    "I developed the system that brings clocked hours and how they are split across projects into one place."
   ],
   [
     "Horas do ponto",
@@ -932,6 +1008,14 @@ export const INGLES_DOS_PROJETOS = [
   [
     "Fechamento do mês",
     "Monthly closing"
+  ],
+  [
+    "As horas de um dia distribuídas entre projetos. Dados fictícios.",
+    "A day's hours split across projects. Sample data."
+  ],
+  [
+    "Acompanhamento dos projetos. Dados fictícios.",
+    "Project tracking. Sample data."
   ],
   [
     "https://wa.me/5524998543878?text=Ol%C3%A1%2C%20Bruno!%20Vi%20o%20projeto%20Work%20Sync%20no%20seu%20portfolio%20e%20queria%20saber%20mais.",

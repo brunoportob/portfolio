@@ -4,11 +4,13 @@
 
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { CONTEUDO } from "./conteudo-dos-projetos.mjs";
+import { TECNOLOGIAS } from "./tecnologias.mjs";
 
 const RAIZ = new URL("../", import.meta.url);
 const PASTA = new URL("projetos/", RAIZ);
 const TRADUCAO = new URL("scripts/ingles-projetos.js", RAIZ);
 const OUTROS_PROJETOS = 3;
+const TAMANHO_DA_IMAGEM = { largura: 1600, altura: 1000 };
 const WHATSAPP = "https://wa.me/5524998543878?text=";
 
 const inicio = readFileSync(new URL("index.html", RAIZ), "utf8").replace(/\r\n/g, "\n");
@@ -47,6 +49,7 @@ const marcarTags = (tags) => tags.map((tag) => `<span class="tag">${tag}</span>`
 function cartao({ slug, nome, data, descricao, tags }) {
   return `
         <li class="project">
+          <img class="project-thumb" src="/images/projetos/${slug}-mini.webp" width="640" height="400" alt="" loading="lazy">
           ${data}
           <div class="project-body">
             <h3 class="project-name"><a href="/projetos/${slug}/">${nome}</a></h3>
@@ -78,13 +81,21 @@ const linksParaConversar = ({ nome }) => [
   linkParaConversar(`Hi, Bruno! I saw the ${nome} project in your portfolio and I'd like to know more.`),
 ];
 
-function figura({ arquivo, largura, altura, legenda: [legenda] }) {
+function figura(slug, { legenda: [legenda], ...tamanho }, posicao) {
+  const { largura, altura } = { ...TAMANHO_DA_IMAGEM, ...tamanho };
+  const carregamento = posicao > 0 ? ` loading="lazy"` : "";
   return `
-    <figure class="shot">
-      <img src="/images/projetos/${arquivo}" width="${largura}" height="${altura}" alt="${legenda}">
-      <figcaption>${legenda}</figcaption>
-    </figure>
-`;
+        <figure class="shot">
+          <img src="/images/projetos/${slug}-${posicao + 1}.webp" width="${largura}" height="${altura}" alt="${legenda}"${carregamento}>
+          <figcaption>${legenda}</figcaption>
+        </figure>`;
+}
+
+function tecnologia(apelido) {
+  if (!TECNOLOGIAS[apelido]) throw new Error(`Falta a tecnologia ${apelido} no tecnologias.mjs`);
+  const [nome, icone] = TECNOLOGIAS[apelido];
+  return `
+        <li><svg class="icon icon-solid" aria-hidden="true"><use href="/images/stacks.svg#${icone}"/></svg>${nome}</li>`;
 }
 
 function listaDeDetalhes(itens) {
@@ -104,22 +115,41 @@ function caminho(passos) {
       </ol>`;
 }
 
-function secoesDoProjeto({ sobre, recursos, porDentro, imagens = [], fluxo }) {
-  return `${imagens.map(figura).join("")}
+function secoesDoProjeto({ slug, conteudo }) {
+  const { problema, feito, fluxo, stack, recursos, porDentro, imagens } = conteudo;
+  const [capa, ...telas] = imagens.map((imagem, posicao) => figura(slug, imagem, posicao));
+  return `
+    <div class="shots">${capa}
+    </div>
+
     <section class="block">
-      <h2>Sobre o projeto</h2>
-      <div class="about">${sobre.map(([texto]) => `
-        <p>${texto}</p>`).join("")}
+      <div class="summary">
+        <div>
+          <h2>O problema</h2>
+          <p>${problema[0]}</p>
+        </div>
+        <div>
+          <h2>O que eu fiz</h2>
+          <p>${feito[0]}</p>
+        </div>
       </div>${fluxo ? caminho(fluxo) : ""}
+    </section>
+
+    <section class="block">
+      <h2>Stack</h2>
+      <ul class="techs">${stack.map(tecnologia).join("")}
+      </ul>
     </section>
 
     <section class="block">
       <h2>O que ele faz</h2>
       ${listaDeDetalhes(recursos)}
+      <div class="shots">${telas.join("")}
+      </div>
     </section>
 
     <section class="block">
-      <h2>Por dentro</h2>
+      <h2>Como foi feito</h2>
       ${listaDeDetalhes(porDentro)}
     </section>`;
 }
@@ -147,7 +177,7 @@ function pagina(projeto, outros) {
       <div class="tags">${marcarTags(tags)}</div>${linkDoSite}
     </section>
 
-${secoesDoProjeto(projeto.conteudo)}
+${secoesDoProjeto(projeto)}
 
     <section class="block ask">
       <h2>Quer saber mais sobre este projeto?</h2>
@@ -178,8 +208,8 @@ ${secoesDoProjeto(projeto.conteudo)}
 }
 
 function traducoesDoProjeto(projeto) {
-  const { sobre, recursos, porDentro, imagens = [], fluxo = [] } = projeto.conteudo;
-  return [...sobre, ...recursos.flat(), ...porDentro.flat(), ...fluxo, ...imagens.map(({ legenda }) => legenda), linksParaConversar(projeto)];
+  const { problema, feito, recursos, porDentro, imagens, fluxo = [] } = projeto.conteudo;
+  return [problema, feito, ...recursos.flat(), ...porDentro.flat(), ...fluxo, ...imagens.map(({ legenda }) => legenda), linksParaConversar(projeto)];
 }
 
 // Um texto repetido em dois projetos só pode ter uma tradução

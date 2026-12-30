@@ -304,6 +304,11 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 .year-head::before { content: ""; order: 1; flex: 1; height: 1px; background: var(--line); }
 .year-count { order: 2; font-size: 12px; color: var(--muted); }
 
+.project { position: relative; }
+.project-name a:not(.arrow)::after { content: ""; position: absolute; inset: 0; } /* o cartão inteiro leva ao projeto */
+.project :is(.arrow, .tag) { position: relative; z-index: 1; }
+.project-thumb { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+
 .project-date { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .project-name { font-size: 16px; font-weight: 600; line-height: 1.4; }
 .project-name a:not(.arrow):hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -326,7 +331,7 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 
 /* Projetos em lista */
 [data-view="lista"] .year-list { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
-[data-view="lista"] .project { display: grid; grid-template-columns: 44px minmax(0, 1fr) 200px; gap: 16px; padding: 16px; transition: background-color .15s; }
+[data-view="lista"] .project { display: grid; grid-template-columns: 128px 32px minmax(0, 1fr) 160px; gap: 16px; padding: 16px; transition: background-color .15s; }
 [data-view="lista"] .project:hover { background: var(--hover); }
 [data-view="lista"] .project:not([hidden]) ~ .project { border-top: 1px solid var(--line); }
 [data-view="lista"] .project-date { line-height: 22px; }
@@ -359,10 +364,14 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 .project-page .tag:hover { color: var(--muted); border-color: var(--line); } /* aqui a tag não é um botão */
 
 /* Imagem, textos e lista de detalhes do projeto */
-.shot { margin-bottom: 56px; }
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+.shots .shot:only-child { grid-column: 1 / -1; }
+.intro + .shots { margin-bottom: 56px; }
+.details + .shots { margin-top: 40px; }
 .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
 .shot figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); }
-.about { display: grid; gap: 16px; }
+.summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
+.summary h2 { margin-bottom: 12px; }
 .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
 .details h3 { font-size: 15px; font-weight: 600; }
 .details p { margin-top: 4px; font-size: 15px; color: var(--muted); }
@@ -373,31 +382,13 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 .flow li { display: flex; align-items: center; gap: 8px; }
 .flow li:not(:last-child)::after { content: "→"; color: var(--muted); }
 
-/* Página inicial: serviços, imagens e forma de trabalho */
+/* Página inicial: serviços e forma de trabalho */
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .cta-secondary { border: 1px solid var(--line); background: var(--surface); color: var(--text); }
 .details .examples { margin-top: 8px; font-size: 14px; }
 .examples a { margin-left: 4px; color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
 .examples a:not(:last-child)::after { content: ","; display: inline-block; color: var(--muted); }
 .examples a:hover { text-decoration-color: var(--text); }
-.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.gallery a { display: block; font-size: 14px; }
-.gallery img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
-  margin-bottom: 10px;
-  object-fit: cover;
-  object-position: left top;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  transition: border-color .15s;
-}
-.gallery a:hover img { border-color: var(--muted); }
-.gallery strong { display: block; font-weight: 600; }
-.gallery span { color: var(--muted); }
-.gallery li:last-child img { object-position: center; } /* a roleta fica no meio da tela */
 .steps { list-style: none; counter-reset: passo; }
 .steps li { counter-increment: passo; }
 .steps h3::before { content: counter(passo) ". "; color: var(--muted); }
@@ -463,9 +454,13 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 #disqus_thread { min-height: 320px; color-scheme: light; }
 #disqus_thread a { text-decoration: underline; }
 
+/* Tecnologias, com os ícones de images/stacks.svg */
+.techs { display: flex; flex-wrap: wrap; gap: 8px; }
+.techs li { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; }
+
 /* Stack */
 .stack { display: grid; grid-template-columns: 160px 1fr; gap: 12px 24px; font-size: 15px; }
-.stack dt { color: var(--muted); }
+.stack dt { padding-top: 5px; color: var(--muted); }
 
 /* Contato: chamada e contatos diretos lado a lado, formulário embaixo na largura toda */
 .contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; }
@@ -518,10 +513,11 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
   .featured { grid-template-columns: 1fr; }
   .contact-grid { grid-template-columns: minmax(0, 1fr); }
   .contact-direct { order: 1; } /* no celular, o formulário vem antes */
-  .details, .gallery { grid-template-columns: 1fr; gap: 20px; }
+  .details, .summary, .shots { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   [data-view="grade"] .year-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  [data-view="lista"] .project { grid-template-columns: 36px minmax(0, 1fr); }
-  [data-view="lista"] .tags { grid-column: 2; justify-content: flex-start; }
+  [data-view="lista"] .project { grid-template-columns: 96px minmax(0, 1fr); gap: 4px 16px; }
+  [data-view="lista"] .project-thumb { grid-row: 1 / span 3; }
+  [data-view="lista"] .tags { grid-column: 2; justify-content: flex-start; margin-top: 4px; }
 }
 
 /* Celular */
