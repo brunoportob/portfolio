@@ -366,6 +366,7 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
 /* Imagem, textos e lista de detalhes do projeto */
 /* Carrossel: um pouco mais largo que o texto, para as telas ficarem legíveis */
 .carousel {
+  container-type: inline-size;
   position: relative;
   width: min(1032px, 100vw - 48px);
   margin: 0 0 56px 50%;
@@ -394,25 +395,49 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
   border-radius: 8px;
   background: var(--footer);
 }
-.shot figcaption { min-height: 34px; margin-top: 12px; padding-right: 160px; font-size: 14px; color: var(--muted); }
-.carousel .pager { position: absolute; right: 0; bottom: 0; }
+.shot figcaption { margin-top: 12px; font-size: 14px; color: var(--muted); }
+
+/* Controles meio transparentes sobre a imagem; escuros nos dois temas, para aparecer em qualquer tela */
+.over-image {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 999px;
+  background: rgba(10, 10, 10, .62);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 14px;
+  transition: background-color .15s, opacity .15s;
+}
+button.over-image:not(:disabled):hover { background: rgba(10, 10, 10, .88); }
+button.over-image:disabled { opacity: .35; cursor: default; }
+.over-image:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.carousel-controls { position: absolute; inset: 0 0 auto; aspect-ratio: 16 / 10; pointer-events: none; }
+.carousel-controls button { position: absolute; top: calc(50% - 24px); width: 48px; height: 48px; pointer-events: auto; }
+.carousel-controls .icon { width: 22px; height: 22px; }
+.carousel-previous { left: 14px; }
+.carousel-next { right: 14px; }
+.carousel-position { position: absolute; left: 14px; bottom: 14px; padding: 0 16px; font-family: var(--mono); font-size: 13px; }
+/* Presa à base da imagem (16:10 da largura), e não à da legenda, que varia de altura */
+.carousel-expand { position: absolute; top: calc(100cqw * .625 - 54px); right: 14px; padding: 0 16px; }
 .pager button:disabled { opacity: .35; cursor: default; }
 
 /* Imagem em tela cheia (scripts/galeria.js) */
 .com-visor { overflow: hidden; }
 .viewer { width: 100vw; max-width: none; height: 100dvh; max-height: none; border: 0; background: #0a0a0a; color: #f5f5f5; }
 .viewer .slides { height: 100%; gap: 0; }
-.viewer li { display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 56px 16px 16px; }
+.viewer li { display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 64px 76px 16px; }
 .viewer-frame { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; min-height: 0; overflow: hidden; }
 .viewer-frame img { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 6px; cursor: zoom-in; }
 .viewer-frame.ampliado { display: block; overflow: auto; }
 .viewer-frame.ampliado img { width: 220%; max-width: none; max-height: none; cursor: zoom-out; }
-.viewer p { min-height: 34px; margin-top: 12px; padding-right: 160px; font-size: 14px; color: #a3a3a3; }
-.viewer .pager { position: absolute; right: 16px; bottom: 16px; }
-.viewer .featured-position { color: #a3a3a3; }
-.viewer .pager button, .viewer-close { border-color: #404040; background: #141414; color: inherit; }
-.viewer-close { position: absolute; top: 12px; right: 16px; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #404040; border-radius: 8px; }
-.viewer button:not(:disabled):hover { background: #262626; }
+.viewer p { margin-top: 12px; text-align: center; font-size: 14px; color: #a3a3a3; }
+.viewer .carousel-controls { inset: 0; aspect-ratio: auto; }
+.viewer .carousel-position { top: 12px; bottom: auto; }
+.viewer-close { position: absolute; top: 12px; right: 14px; width: 40px; }
 .viewer :focus-visible { outline-color: #f5f5f5; }
 .summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
 .summary h2 { margin-bottom: 12px; }
@@ -576,7 +601,12 @@ html[lang="en"]:not(.traduzido) :is(header, main, footer) { animation: esperar-t
   .search input { font-size: 16px; } /* menor que isso, o iPhone dá zoom ao tocar */
   .search kbd,
   .search ~ .cta .icon { display: none; } /* espaço para o texto da pesquisa */
-  .shot figcaption, .viewer p { min-height: 90px; padding: 0 0 46px; } /* as setas ficam embaixo da legenda */
+  .carousel-controls button { top: calc(50% - 20px); width: 40px; height: 40px; }
+  .carousel-previous { left: 8px; }
+  .carousel-next { right: 8px; }
+  .carousel-position { left: 8px; bottom: 8px; height: 32px; padding: 0 12px; font-size: 12px; }
+  .carousel-expand { top: calc(100cqw * .625 - 40px); right: 8px; height: 32px; padding: 0 12px; font-size: 13px; }
+  .viewer li { padding: 64px 12px 16px; }
   .stack, .contact li { grid-template-columns: 1fr; gap: 0; }
   .stack dd { margin-bottom: 12px; }
 }
