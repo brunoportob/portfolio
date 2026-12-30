@@ -177,9 +177,6 @@ export const INGLES = new Map([
   ["Roleta de Prêmios · Bruno Porto", "Prize Wheel · Bruno Porto"],
 
   // Stack, contato e rodapé
-  ["Mobile e desktop", "Mobile and desktop"],
-  ["Integrações", "Integrations"],
-  ["Deploy e infra", "Deployment and infrastructure"],
   ["Quer saber mais sobre um projeto ou trocar uma ideia? Mande uma mensagem.", "Want to know more about a project or exchange ideas? Send me a message."],
   ["Rodapé", "Footer"],
 ]);

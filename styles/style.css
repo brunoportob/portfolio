@@ -527,9 +527,26 @@ button.over-image:disabled { opacity: .35; cursor: default; }
 .techs { display: flex; flex-wrap: wrap; gap: 8px; }
 .techs li { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; }
 
-/* Stack */
-.stack { display: grid; grid-template-columns: 160px 1fr; gap: 12px 24px; font-size: 15px; }
-.stack dt { padding-top: 5px; color: var(--muted); }
+/* Stack: nomes passando sem parar (scripts/faixa.js); sem movimento, quebram em linhas */
+.marquee-items { display: flex; flex-wrap: wrap; gap: 20px 40px; list-style: none; }
+.marquee li { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; transition: color .15s; }
+.marquee li:hover { color: var(--text); }
+.marquee .icon { width: 28px; height: 28px; }
+.marquee.moving {
+  display: flex;
+  width: min(1032px, 100vw - 48px);
+  margin-left: 50%;
+  padding: 12px 0;
+  overflow: hidden;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+/* O espaço depois do último item faz a emenda entre as duas cópias */
+.moving .marquee-items { flex: none; flex-wrap: nowrap; gap: 64px; padding-right: 64px; animation: passar 80s linear infinite; }
+.marquee:hover .marquee-items,
+.engolindo .marquee-items { animation-play-state: paused; }
+@keyframes passar { to { transform: translateX(-100%); } }
 
 /* Contato: chamada e contatos diretos lado a lado, formulário embaixo na largura toda */
 .contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; }
@@ -607,6 +624,8 @@ button.over-image:disabled { opacity: .35; cursor: default; }
   .carousel-position { left: 8px; bottom: 8px; height: 32px; padding: 0 12px; font-size: 12px; }
   .carousel-expand { top: calc(100cqw * .625 - 40px); right: 8px; height: 32px; padding: 0 12px; font-size: 13px; }
   .viewer li { padding: 64px 12px 16px; }
-  .stack, .contact li { grid-template-columns: 1fr; gap: 0; }
-  .stack dd { margin-bottom: 12px; }
+  .contact li { grid-template-columns: 1fr; gap: 0; }
+  .marquee li { font-size: 17px; gap: 10px; }
+  .marquee .icon { width: 24px; height: 24px; }
+  .moving .marquee-items { gap: 44px; padding-right: 44px; }
 }

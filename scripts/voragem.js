@@ -22,6 +22,8 @@ export const TEMPOS = {
 const REGIOES = "header, main, footer";
 // Peças que aparecem e somem inteiras; as outras são os elementos que têm texto
 const PECAS_INTEIRAS = "img, svg, input, textarea, button, iframe, .cta, .tag, .search, fieldset label";
+// Listas que rolam para o lado: o que passa das bordas delas não aparece
+const JANELAS = ".slides, .marquee";
 const TRANSPARENTE = "rgba(0, 0, 0, 0)";
 
 const raiz = document.documentElement;
@@ -30,8 +32,14 @@ function estaNaTela({ top, bottom, left, right, width, height }) {
   return width > 0 && height > 0 && bottom > 0 && top < innerHeight && right > 0 && left < innerWidth;
 }
 
+function estaRecortado(elemento, { left, right }) {
+  const janela = elemento.closest(JANELAS)?.getBoundingClientRect();
+  return Boolean(janela) && (right <= janela.left || left >= janela.right);
+}
+
 function estaVisivel(elemento) {
-  return estaNaTela(elemento.getBoundingClientRect()) && getComputedStyle(elemento).visibility === "visible";
+  const area = elemento.getBoundingClientRect();
+  return estaNaTela(area) && !estaRecortado(elemento, area) && getComputedStyle(elemento).visibility === "visible";
 }
 
 function buscarNaPagina(seletor) {

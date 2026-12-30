@@ -1,6 +1,7 @@
 import { iniciarBarra } from "./barra.js";
 import { iniciarContato } from "./contato.js";
 import { iniciarComentarios } from "./comentarios.js";
+import { iniciarFaixa } from "./faixa.js";
 import { iniciarFundo } from "./fundo.js";
 import { iniciarGaleria } from "./galeria.js";
 import { iniciarIdioma } from "./idioma.js";
@@ -82,6 +83,7 @@ if (document.getElementById("formulario")) iniciarContato();
 document.querySelectorAll(".carousel").forEach(iniciarGaleria);
 iniciarIdioma(); // depois dos projetos, para traduzir também os destaques
 iniciarComentarios();
+if (!prefereMenosMovimento) document.querySelectorAll(".marquee").forEach(iniciarFaixa);
 irParaASecaoDoEndereco();
 if (!prefereMenosMovimento) prepararVoragem();
 document.querySelector(".theme-toggle").addEventListener("click", aoClicarNoBotaoDeTema);
